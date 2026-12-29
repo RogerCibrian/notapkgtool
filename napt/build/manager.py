@@ -51,9 +51,9 @@ from napt.build.installer import (
 )
 from napt.build.layout import (
     apply_branding,
+    build_version_directory,
     copy_installer,
     copy_psadt_template,
-    create_build_directory,
     write_build_file,
 )
 from napt.build.manifest import write_build_manifest
@@ -101,13 +101,15 @@ def build_package(
        architecture, and checks an EXE recipe's required fields, all before
        anything is written
     4. Gets/downloads PSADT release
-    5. Creates the build directory, copies PSADT unmodified, generates
-       Invoke-AppDeployToolkit.ps1 from the template, and copies the
-       installer to Files/
+    5. Stages the build directory beside its final name, copies PSADT
+       unmodified, generates Invoke-AppDeployToolkit.ps1 from the template,
+       and copies the installer to Files/
     6. Applies custom branding
     7. Generates the detection script (used by the App and Update entries)
     8. Generates the requirements script (when build_types is "both" or
-       "update_only")
+       "update_only"), writes the manifest, and swaps the staged build into
+       ``builds/{id}/{version}/``, replacing an earlier build of that
+       version only then
 
     Args:
         recipe_path: Path to the recipe YAML file.
@@ -152,7 +154,8 @@ def build_package(
         Requires installer to be downloaded first (run 'napt discover').
         The version is the name of the download folder, checked against
         the installer's own version for MSI and MSIX.
-        Overwrites existing build directory if it exists.
+        An existing build of the version is replaced only once the new one
+        is complete; a failed build leaves it as it was.
         PSADT files are copied unmodified from cache.
         Invoke-AppDeployToolkit.ps1 is generated (not copied).
         Scripts are generated as siblings to the packagefiles directory
@@ -193,54 +196,57 @@ def build_package(
     logger.info("BUILD", f"Using PSADT {psadt_version}")
 
     logger.step(5, 8, "Creating build structure...")
-    build_dir = create_build_directory(output_dir, app_id, installer.version)
-    copy_psadt_template(psadt_cache_dir, build_dir)
-    apply_install_commands(config, installer)
-    invoke_script = generate_invoke_script(
-        psadt_cache_dir / "Invoke-AppDeployToolkit.ps1",
-        config,
-        installer.version,
-        psadt_version,
-        installer.architecture,
-        installer.path.name,
-    )
-    write_build_file(
-        build_dir / "Invoke-AppDeployToolkit.ps1", invoke_script, PS_SCRIPT_ENCODING
-    )
-    logger.verbose("BUILD", "[OK] Generated Invoke-AppDeployToolkit.ps1")
-    copy_installer(installer.path, build_dir)
-
-    logger.step(6, 8, "Applying branding...")
-    apply_branding(config, build_dir)
-
-    build_types = config["intune"]["build_types"]
-
-    logger.step(7, 8, "Generating detection script...")
-    detection_script_path = write_detection_script(installer, config, build_dir)
-    logger.verbose("BUILD", "[OK] Detection script generated")
-
-    requirements_script_path: Path | None = None
-    if build_types in ("both", "update_only"):
-        logger.step(8, 8, "Generating requirements script...")
-        requirements_script_path = write_requirements_script(
-            installer, config, build_dir
+    # Everything below writes into a staging folder; the version directory
+    # takes the result only once the manifest is written.
+    with build_version_directory(output_dir, app_id, installer.version) as staging:
+        copy_psadt_template(psadt_cache_dir, staging)
+        apply_install_commands(config, installer)
+        invoke_script = generate_invoke_script(
+            psadt_cache_dir / "Invoke-AppDeployToolkit.ps1",
+            config,
+            installer.version,
+            psadt_version,
+            installer.architecture,
+            installer.path.name,
         )
-        logger.verbose("BUILD", "[OK] Requirements script generated")
-    else:
-        logger.step(8, 8, "Skipping requirements script (build_types=app_only)...")
+        write_build_file(
+            staging / "Invoke-AppDeployToolkit.ps1", invoke_script, PS_SCRIPT_ENCODING
+        )
+        logger.verbose("BUILD", "[OK] Generated Invoke-AppDeployToolkit.ps1")
+        copy_installer(installer.path, staging)
 
-    write_build_manifest(
-        build_dir=build_dir,
-        app_id=app_id,
-        app_name=app_name,
-        version=installer.version,
-        build_types=build_types,
-        architecture=installer.architecture,
-        installer_sha256=installer.sha256,
-        detection_script_path=detection_script_path,
-        requirements_script_path=requirements_script_path,
-    )
+        logger.step(6, 8, "Applying branding...")
+        apply_branding(config, staging)
 
+        build_types = config["intune"]["build_types"]
+
+        logger.step(7, 8, "Generating detection script...")
+        detection_script_path = write_detection_script(installer, config, staging)
+        logger.verbose("BUILD", "[OK] Detection script generated")
+
+        requirements_script_path: Path | None = None
+        if build_types in ("both", "update_only"):
+            logger.step(8, 8, "Generating requirements script...")
+            requirements_script_path = write_requirements_script(
+                installer, config, staging
+            )
+            logger.verbose("BUILD", "[OK] Requirements script generated")
+        else:
+            logger.step(8, 8, "Skipping requirements script (build_types=app_only)...")
+
+        write_build_manifest(
+            build_dir=staging,
+            app_id=app_id,
+            app_name=app_name,
+            version=installer.version,
+            build_types=build_types,
+            architecture=installer.architecture,
+            installer_sha256=installer.sha256,
+            detection_script_path=detection_script_path,
+            requirements_script_path=requirements_script_path,
+        )
+
+    build_dir = output_dir / app_id / installer.version / "packagefiles"
     logger.verbose("BUILD", f"[OK] Build complete: {build_dir}")
 
     return BuildResult(

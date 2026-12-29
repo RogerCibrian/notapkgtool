@@ -2,44 +2,70 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 from napt.build.layout import (
     apply_branding,
+    build_version_directory,
     copy_installer,
     copy_psadt_template,
-    create_build_directory,
     write_build_file,
 )
 from napt.exceptions import ConfigError, PackagingError
 
 
-class TestCreateBuildDirectory:
-    """Tests for creating build directories."""
+class TestBuildVersionDirectory:
+    """Tests for staging a build and swapping it into the version folder."""
 
-    def test_create_new_directory(self, tmp_path):
-        """Tests that the packagefiles folder is created under app/version."""
+    def test_staged_packagefiles_becomes_the_version_folder(self, tmp_path):
+        """Tests that the block builds into a sibling that takes the version
+        name once it ends, leaving nothing else beside it."""
         base_dir = tmp_path / "builds"
 
-        result = create_build_directory(base_dir, "test-app", "1.0.0")
+        with build_version_directory(base_dir, "test-app", "1.0.0") as packagefiles:
+            assert packagefiles.name == "packagefiles"
+            assert packagefiles.is_dir()
+            assert packagefiles.parent.parent == base_dir / "test-app"
+            assert packagefiles.parent.name.startswith(".1.0.0-")
+            (packagefiles / "built.txt").write_text("built")
 
-        expected = base_dir / "test-app" / "1.0.0" / "packagefiles"
-        assert result == expected
-        assert result.exists()
+        final = base_dir / "test-app" / "1.0.0" / "packagefiles"
+        assert (final / "built.txt").read_text() == "built"
+        assert [p.name for p in (base_dir / "test-app").iterdir()] == ["1.0.0"]
 
-    def test_create_replaces_existing(self, tmp_path):
-        """Tests that an existing build directory is replaced."""
+    def test_earlier_build_is_replaced_once_the_block_ends(self, tmp_path):
+        """Tests that an existing build of the version is gone afterwards and
+        still intact while the new one is being written."""
         base_dir = tmp_path / "builds"
         existing = base_dir / "test-app" / "1.0.0"
         existing.mkdir(parents=True)
         (existing / "old_file.txt").write_text("old")
 
-        result = create_build_directory(base_dir, "test-app", "1.0.0")
+        with build_version_directory(base_dir, "test-app", "1.0.0") as packagefiles:
+            assert (existing / "old_file.txt").read_text() == "old"
+            (packagefiles / "new.txt").write_text("new")
 
-        assert result == base_dir / "test-app" / "1.0.0" / "packagefiles"
         assert not (existing / "old_file.txt").exists()
+        assert (existing / "packagefiles" / "new.txt").read_text() == "new"
+
+    def test_failed_build_leaves_the_earlier_build_intact(self, tmp_path):
+        """Tests that an error mid-build keeps the earlier build whole, with
+        its installer, and leaves no staging folder behind."""
+        base_dir = tmp_path / "builds"
+        installer = base_dir / "test-app" / "1.0.0" / "packagefiles" / "Files" / "a.msi"
+        installer.parent.mkdir(parents=True)
+        installer.write_bytes(b"msi")
+
+        with pytest.raises(PackagingError, match="step failed"):
+            with build_version_directory(base_dir, "test-app", "1.0.0") as packagefiles:
+                (packagefiles / "half.txt").write_text("half")
+                raise PackagingError("step failed")
+
+        assert installer.read_bytes() == b"msi"
+        assert [p.name for p in (base_dir / "test-app").iterdir()] == ["1.0.0"]
 
     def test_version_with_parent_segments_deletes_nothing(self, tmp_path):
         """Tests that a traversing version is refused before any delete."""
@@ -52,7 +78,8 @@ class TestCreateBuildDirectory:
         version = "../../important"
 
         with pytest.raises(PackagingError, match="cannot be used as a folder name"):
-            create_build_directory(base_dir, "test-app", version)
+            with build_version_directory(base_dir, "test-app", version):
+                pass
 
         assert (victim / "keep.txt").exists()
 
@@ -61,8 +88,44 @@ class TestCreateBuildDirectory:
         base_dir = tmp_path / "builds"
         base_dir.write_text("not a directory")
 
-        with pytest.raises(PackagingError, match="Cannot create"):
-            create_build_directory(base_dir, "test-app", "1.0.0")
+        with pytest.raises(PackagingError, match="Cannot write .*1.0.0") as info:
+            with build_version_directory(base_dir, "test-app", "1.0.0"):
+                pass
+
+        assert "open in another program" not in str(info.value)
+
+    def test_unreadable_source_file_is_not_blamed_on_the_build(self, tmp_path):
+        """Tests that an OS error from a build step keeps the path it names."""
+        with pytest.raises(PermissionError, match="template.ps1"):
+            with build_version_directory(tmp_path, "test-app", "1.0.0"):
+                raise PermissionError(13, "Permission denied", "template.ps1")
+
+    def test_earlier_build_that_cannot_be_moved_aside_is_reported(self, tmp_path):
+        """Tests that an earlier build with a file in use is a PackagingError
+        carrying the remedy, the build is left whole, and the staged one is
+        removed."""
+        base_dir = tmp_path / "builds"
+        existing = base_dir / "test-app" / "1.0.0"
+        existing.mkdir(parents=True)
+        (existing / "locked.txt").write_text("old")
+        real_replace = Path.replace
+
+        def refusing_replace(self, new):
+            if self == existing:
+                raise PermissionError(13, "Access is denied", str(existing))
+            return real_replace(self, new)
+
+        with (
+            patch(
+                "napt.files.Path.replace", autospec=True, side_effect=refusing_replace
+            ),
+            pytest.raises(PackagingError, match="Cannot write .*close it and run"),
+        ):
+            with build_version_directory(base_dir, "test-app", "1.0.0") as pf:
+                (pf / "new.txt").write_text("new")
+
+        assert (existing / "locked.txt").read_text() == "old"
+        assert [p.name for p in (base_dir / "test-app").iterdir()] == ["1.0.0"]
 
 
 class TestCopyPSADTPristine:

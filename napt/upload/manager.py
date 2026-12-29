@@ -41,6 +41,7 @@ from napt.build.manifest import read_build_manifest
 from napt.config.loader import load_effective_config
 from napt.download.download import sha256_file
 from napt.exceptions import ConfigError, PackagingError
+from napt.files import version_directories
 from napt.graph.intune import (
     MAX_ICON_BYTES,
     commit_content_version,
@@ -170,9 +171,11 @@ def _locate_package_dir(
             )
         return version_dir
 
-    version_dirs = sorted(
-        d for d in app_package_dir.iterdir() if (d / "build-manifest.json").is_file()
-    )
+    version_dirs = [
+        d
+        for d in version_directories(app_package_dir)
+        if (d / "build-manifest.json").is_file()
+    ]
     if not version_dirs:
         raise ConfigError(
             f"No packaged version found for '{app_id}' in {app_package_dir}. "

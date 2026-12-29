@@ -179,6 +179,57 @@ class TestBuildPackage:
 
         assert previous.read_text() == "previous build"
 
+    def test_rebuild_replaces_the_earlier_build_wholesale(
+        self, make_config, psadt, tmp_path
+    ):
+        """Tests that building a version again leaves nothing of the earlier
+        build and no staging folder beside the version folder."""
+        _save_installer(tmp_path, "26.02", "7z2602-x64.exe")
+        version_dir = tmp_path / "builds" / "napt-app" / "26.02"
+        (version_dir / "packagefiles" / "Files").mkdir(parents=True)
+        (version_dir / "stale-Detection.ps1").write_text("stale")
+        config = _config(
+            make_config,
+            tmp_path,
+            psadt={"install": "Start-ADTProcess", "uninstall": "Remove-It"},
+            intune={"detection": {"display_name": "7-Zip", "architecture": "x64"}},
+        )
+
+        result, _ = _build(config, psadt, tmp_path)
+
+        assert result.build_dir == version_dir / "packagefiles"
+        assert not (version_dir / "stale-Detection.ps1").exists()
+        assert (version_dir / "packagefiles" / "Files" / "7z2602-x64.exe").is_file()
+        assert [p.name for p in version_dir.parent.iterdir()] == ["26.02"]
+
+    def test_failed_step_leaves_the_earlier_build_intact(
+        self, make_config, psadt, tmp_path
+    ):
+        """Tests that a failure after files were written (a missing brand pack
+        at the branding step) keeps the earlier build whole and leaves no
+        staging folder behind."""
+        _save_installer(tmp_path, "26.02", "7z2602-x64.exe")
+        version_dir = tmp_path / "builds" / "napt-app" / "26.02"
+        installer = version_dir / "packagefiles" / "Files" / "7z2601-x64.exe"
+        installer.parent.mkdir(parents=True)
+        installer.write_bytes(b"earlier build")
+        config = _config(
+            make_config,
+            tmp_path,
+            psadt={
+                "install": "Start-ADTProcess",
+                "uninstall": "Remove-It",
+                "brand_pack": {"path": str(tmp_path / "missing-brand"), "mappings": []},
+            },
+            intune={"detection": {"display_name": "7-Zip", "architecture": "x64"}},
+        )
+
+        with pytest.raises(ConfigError, match="brand_pack.path"):
+            _build(config, psadt, tmp_path)
+
+        assert installer.read_bytes() == b"earlier build"
+        assert [p.name for p in version_dir.parent.iterdir()] == ["26.02"]
+
     def test_msi_metadata_is_read_once_per_build(self, make_config, psadt, tmp_path):
         """Tests that one build launches one metadata read, not one per step."""
         _save_installer(tmp_path, "26.02.00.0", "7z2602-x64.msi")
