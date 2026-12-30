@@ -4179,7 +4179,7 @@ Same available variables as <code>install</code>.</p>
 </span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">  </span><span class="nt">device_restart_behavior</span><span class="p">:</span><span class="w"> </span><span class="s">"basedOnReturnCode"</span><span class="w">        </span><span class="c1"># Optional: allow, suppress, force, basedOnReturnCode</span>
 </span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">  </span><span class="nt">max_run_time_minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span><span class="w">                           </span><span class="c1"># Optional: max installer runtime</span>
 </span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">  </span><span class="nt">enforce_signature_check</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">                     </span><span class="c1"># Optional: require script signing</span>
-</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">  </span><span class="nt">run_as_32_bit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">                               </span><span class="c1"># Optional: run in 32-bit context</span>
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">  </span><span class="nt">run_as_32_bit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">                               </span><span class="c1"># Optional: run detection/requirements scripts in 32-bit PowerShell</span>
 </span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"App</span><span class="nv"> </span><span class="s">description</span><span class="nv"> </span><span class="s">for</span><span class="nv"> </span><span class="s">Intune</span><span class="nv"> </span><span class="s">portal"</span><span class="w">  </span><span class="c1"># Optional: app description</span>
 </span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="w">  </span><span class="nt">publisher</span><span class="p">:</span><span class="w"> </span><span class="s">"Vendor</span><span class="nv"> </span><span class="s">Name"</span><span class="w">                           </span><span class="c1"># Optional: publisher name override</span>
 </span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">  </span><span class="nt">privacy_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://vendor.com/privacy"</span><span class="w">          </span><span class="c1"># Optional: privacy information URL</span>
@@ -4230,10 +4230,18 @@ The Update app display name is <code>update_name_prefix + name</code>.</p>
 <strong>Default:</strong> <code>"Windows10_21H2"</code></p>
 <p>Minimum Windows 10/11 feature update required to install the app, enforced
 during Intune assignment.
-Format: <code>"Windows10_&lt;release&gt;"</code> or <code>"Windows11_&lt;release&gt;"</code> where release is
-the feature update name (e.g., <code>"Windows10_21H2"</code>, <code>"Windows10_22H2"</code>,
-<code>"Windows11_23H2"</code>).
-Older four-digit release names are also accepted (e.g., <code>"Windows10_1809"</code>).</p>
+Format: <code>"Windows10_&lt;release&gt;"</code> or <code>"Windows11_&lt;release&gt;"</code>.
+Intune accepts these releases:</p>
+<ul>
+<li><strong>Windows 10:</strong> <code>1607</code>, <code>1703</code>, <code>1709</code>, <code>1803</code>, <code>1809</code>, <code>1903</code>, <code>1909</code>,
+  <code>2004</code>, <code>20H2</code>, <code>21H1</code>, <code>21H2</code>, <code>22H2</code></li>
+<li><strong>Windows 11:</strong> <code>21H2</code>, <code>22H2</code>, <code>23H2</code>, <code>24H2</code></li>
+</ul>
+<p>Intune spells some older releases differently (<code>2H20</code> for 20H2, for example).
+Always use the format above; <code>napt upload</code> translates it.
+A release that is not listed, such as one newer than your version of NAPT,
+gets a warning and is sent as written; the upload fails if Intune does not
+accept it.</p>
 <h3 id="install_command">install_command</h3>
 <p><strong>Type:</strong> <code>string</code>
 <strong>Required:</strong> No
@@ -4352,9 +4360,10 @@ policy.</p>
 <p><strong>Type:</strong> <code>boolean</code>
 <strong>Required:</strong> No
 <strong>Default:</strong> <code>false</code></p>
-<p>When <code>true</code>, runs the installer and detection/requirements scripts in a
-32-bit PowerShell context.
-Required for 32-bit installers that cannot run in a 64-bit host process.</p>
+<p>When <code>true</code>, Intune runs the detection and requirements scripts in a 32-bit
+PowerShell process.
+The installer is not affected: Intune has no such setting for a Win32 app's
+install command.</p>
 <h3 id="description">description</h3>
 <p><strong>Type:</strong> <code>string</code>
 <strong>Required:</strong> No

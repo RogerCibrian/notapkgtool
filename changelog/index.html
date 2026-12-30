@@ -3144,6 +3144,26 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     open in another program stops with a message saying so instead of
     deleting part of the earlier build (previously the installer could
     vanish from <code>Files/</code> while the generated script stayed behind)</li>
+<li><code>napt auth setup</code> no longer stops with "Microsoft Graph did not report
+    the permissions NAPT needs" in a tenant where nothing is wrong. NAPT
+    read the permission list from Graph's beta endpoint under a name only
+    v1.0 defines. App registration, tenant, and group lookups now use v1.0;
+    Intune app calls stay on beta, which they need</li>
+<li><code>napt auth login</code> and <code>napt auth status</code> no longer report every
+    permission as missing when they cannot read the token. The permissions
+    are shown as <code>(unknown)</code>, and <code>status</code> exits 0. An Azure CLI session
+    whose token cannot be read is still refused, but no longer described as
+    signed in as a user</li>
+<li><code>intune.run_as_32_bit</code> is documented as what it does: it applies to the
+    detection and requirements scripts. The docs said it also covered the
+    installer, but Graph does not define such a setting for an app, and
+    NAPT no longer sends one</li>
+<li><code>napt upload</code> no longer fails when <code>intune.minimum_supported_windows_release</code>
+    is a Windows 10 release older than 21H2, such as <code>Windows10_1607</code>. Intune
+    spells those differently, and NAPT now translates them. <code>napt validate</code>
+    says what to write for a bare <code>1607</code>, and warns about a release Intune
+    is not known to accept (Windows 11 25H2 at the time of writing) instead
+    of leaving the upload to fail</li>
 </ul>
 <h2 id="0120-2026-10-05"><a href="https://github.com/RogerCibrian/notapkgtool/compare/0.11.0...0.12.0">0.12.0</a> - 2026-10-05</h2>
 <h3 id="added_1">Added</h3>
