@@ -167,7 +167,7 @@ def sha256_file(path: Path) -> str:
 def make_session() -> requests.Session:
     """Creates a requests.Session with retry/backoff defaults.
 
-    Retries on common transient status codes (429, 500, 502, 503, 504 —
+    Retries on common transient status codes (429, 500, 502, 503, 504;
     honoring Retry-After) and connection failures, applies exponential
     backoff, and sets a User-Agent header identifying NAPT. Retries only
     GET and HEAD; other methods are sent once. The shared transport

@@ -1,27 +1,30 @@
 ---
-name: ship
+name: ship-pr
 description: Wrap up current work - lint, test, branch (if needed), update docs/changelog, commit, and create PR
 user-invocable: true
 allowed-tools: Bash(git *) Bash(*python* -m *) Bash(gh *) Read Edit Glob Grep Agent
-argument-hint: "commit type: feat|fix|refactor|docs|test|chore"
+argument-hint: "commit type: feat|fix|refactor|docs|test|chore|perf"
 ---
 
 You are shipping the current work as a PR. Follow every step in order.
 
 ## Step 1: Assess current state
 
-Run these in parallel:
+Run `git fetch origin main` first. The steps below compare with
+`origin/main` because local `main` is often behind it.
+
+Then run these in parallel:
 - `git branch --show-current` to check if on a feature branch or main
 - `git status` to see what's changed (never use -uall)
 - `git diff --stat` to understand scope of changes
-- `git log main..HEAD --oneline` to see commits already on the branch
+- `git log origin/main..HEAD --oneline` to see commits already on the branch
 
 Tell the user what you found: branch name, number of files changed, and a
 one-line summary of the changes.
 
-If the working tree is clean and `git log main..HEAD` is empty (nothing
-uncommitted and no commits ahead of main), there is nothing to ship — report
-that and stop.
+If the working tree is clean and `git log origin/main..HEAD` is empty (nothing
+uncommitted and no commits ahead of `origin/main`), there is nothing to ship;
+report that and stop.
 
 ## Step 2: Lint, format, and type-check
 
@@ -36,8 +39,8 @@ Run these sequentially:
 
 If ruff or black made changes, tell the user what was fixed.
 If any lint errors remain that --fix couldn't resolve, stop and report them.
-If pyright reports new errors compared to `main` (use `git diff main` context to judge whether they're pre-existing or introduced by this branch), stop and report them. Pre-existing errors should not block the ship.
-If vulture reports dead code, stop and report it — the fix is either deleting
+If pyright reports new errors compared to `origin/main` (use `git diff --merge-base origin/main` context to judge whether they're pre-existing or introduced by this branch), stop and report them. Pre-existing errors should not block the ship.
+If vulture reports dead code, stop and report it: the fix is either deleting
 the code or a commented entry in `vulture_whitelist.py`, and that's the user's
 call. Never raise the confidence threshold to silence it.
 
@@ -56,9 +59,9 @@ If already on a feature branch (not `main`), skip this step.
 
 If on `main`:
 1. Determine the commit type from the changes (feat, fix, refactor, docs,
-   test, chore). If the user passed an argument, use that as the type.
+   test, chore, perf). If the user passed an argument, use that as the type.
 2. Pick a descriptive branch name following docs/branching.md conventions:
-   - Prefix: `feature/`, `bugfix/`, `docs/`, `refactor/`, `test/`, `chore/`
+   - Prefix: the commit type, such as `feat/` or `fix/`
    - Lowercase with hyphens, 3-6 words, descriptive not generic
 3. Create the branch: `git checkout -b <type>/<name>`
 4. Tell the user the branch name you chose.
@@ -78,8 +81,8 @@ If user-facing changes exist:
 If changes are purely internal (refactor, test, chore with no user impact),
 skip changelog and doc updates. Tell the user you skipped this and why.
 
-If any file under `docs/` was added or edited — by you in this step or
-already in the diff — validate that the site builds:
+If any file under `docs/` was added or edited (by you in this step or
+already in the diff), validate that the site builds:
 ```
 .venv/Scripts/python.exe -m mkdocs build --strict
 ```
@@ -94,9 +97,9 @@ project principles (including forward-looking consequences).
 - `subagent_type`: `napt-reviewer`
 - `description`: "Review branch against CLAUDE.md"
 - `prompt`: "Review the current branch against CLAUDE.md conventions. This
-  is a pre-commit review — uncommitted changes in the working tree are part
-  of what will ship. Use `git diff main` to capture the full delta including
-  uncommitted changes. Report findings with severity and a final verdict."
+  is a pre-commit review: uncommitted changes in the working tree are part
+  of what will ship. Use `git diff --merge-base origin/main` to capture the
+  full delta including uncommitted changes. Report findings with severity and a final verdict."
 
 **Echo the reviewer's full output verbatim** as your own text output before
 doing anything else. The subagent's output renders as a collapsed box in the
@@ -108,14 +111,14 @@ Then, based on the findings:
 
 - **If the review is entirely clean** (no `[BLOCKING]`, no `[SUGGESTION]`,
   no `[NIT]`, and verdict is `ship`), continue to Step 7 without prompting.
-- **If the reviewer returns any finding at any severity** — including
-  `[NIT]` — STOP and ask the user how to proceed. Do not auto-fix, do not
+- **If the reviewer returns any finding at any severity**, including
+  `[NIT]`, STOP and ask the user how to proceed. Do not auto-fix, do not
   auto-commit, do not continue to Step 7. Ask the user per-finding or
-  collectively: "How would you like to proceed — address any of these before
+  collectively: "How would you like to proceed: address any of these before
   committing, skip them, or override?" Wait for their direction.
 
 Never attempt to fix findings on the user's behalf without explicit
-instruction. The reviewer surfaces; the user decides — including on nits.
+instruction. The reviewer surfaces; the user decides, including on nits.
 
 ## Step 7: Commit
 

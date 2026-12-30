@@ -39,7 +39,7 @@ Tell the user which category you've assigned and why before writing any code.
 
 A test (`test_org_yaml_template_covers_all_sections`) walks every key in `DEFAULT_CONFIG`, nested ones included, and fails when the key's section of `ORG_YAML_TEMPLATE` does not name it. The template is the menu `napt init` hands users, so every default is shown there with its value, commented out.
 
-**Strategy-specific** (e.g., `timeout`, `prerelease`, `method`):
+**Strategy-specific** (e.g., `version_pattern`, `asset_pattern`, `link_selector`):
 - [ ] Add module constant `_DEFAULT_X` at top of the strategy module
 - [ ] Access with `source.get("key", _DEFAULT_X)`
 - [ ] Add to strategy's `validate_config()` if required for that strategy
@@ -50,7 +50,7 @@ A test (`test_org_yaml_template_covers_all_sections`) walks every key in `DEFAUL
 - [ ] Access with `config["key"]` (no fallback; a KeyError is a validation bug)
 - [ ] Document as required in `docs/recipe-reference.md`
 
-**Absent-means-skip** (e.g., `description`, `logo_path`, `notes`):
+**Absent-means-skip** (e.g., `description`, `logo_path`, `developer`):
 - [ ] Access with `config.get("key")` or `if "key" in config:`
 - [ ] Add validation in `napt/validation.py` (type/value checks, not presence)
 - [ ] Document as optional in `docs/recipe-reference.md`

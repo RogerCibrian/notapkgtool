@@ -7,7 +7,7 @@ inserted before the module docstring (or after the shebang, if present).
 
 Implementation note: uses `hookSpecificOutput.updatedInput` so the Write
 proceeds with the normalized content. The model sees the tool succeed
-normally — no wasted turn.
+normally, with no wasted turn.
 """
 
 import json
@@ -47,7 +47,7 @@ def prepend_header(content: str) -> str:
         shebang, sep, rest = content.partition("\n")
         if sep:
             return f"{shebang}\n{LICENSE_HEADER}\n\n{rest}"
-        # Shebang-only file with no newline — append a newline then header
+        # Shebang-only file with no newline: append a newline, then the header
         return f"{shebang}\n{LICENSE_HEADER}\n"
     return f"{LICENSE_HEADER}\n\n{content}"
 

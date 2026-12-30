@@ -332,7 +332,7 @@ def list_mobile_apps(access_token: str) -> list[dict]:
 def delete_mobile_app(access_token: str, app_id: str) -> None:
     """Deletes a mobile app from Intune.
 
-    A 404 is tolerated — the app being already gone is the desired end
+    A 404 is tolerated: the app being already gone is the desired end
     state, so retried deletions stay idempotent.
 
     Args:
@@ -730,7 +730,7 @@ def commit_content_version_file(
 def commit_content_version(access_token: str, app_id: str, cv_id: str) -> None:
     """Sets the committed content version on the Win32 app.
 
-    This is the final step — after calling this, the app is fully published
+    This is the final step: after calling this, the app is fully published
     in Intune and available for assignment.
 
     Args:
