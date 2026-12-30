@@ -88,7 +88,8 @@ napt/
 │
 ├── upload/                  # Intune upload pipeline
 │   ├── manager.py              # Upload orchestration
-│   └── intunewin.py            # .intunewin package parser
+│   ├── intunewin.py            # .intunewin package parser
+│   └── windows_release.py      # Windows releases Intune accepts as a minimum
 │
 ├── upstream/                # Recipes imported from other git repositories
 │   ├── add.py                  # Import engine: fetch, validate, write pinned copy, override, lockfile

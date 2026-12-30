@@ -40,6 +40,7 @@ from napt.upload.manager import (
     _read_build_manifest,
     _upload_single_app,
 )
+from napt.validation import _DEPLOYMENT_INSTALL_FIELDS, _INTUNE_FIELDS
 from tests.upload.conftest import make_package_dir
 
 pytestmark = pytest.mark.integration
@@ -556,6 +557,32 @@ def test_answers_are_read_by_names_in_the_schema(
         ("beta", "win32LobApp", "committedContentVersion"),
         ("beta", "groupAssignmentTarget", "groupId"),
     }
+
+
+@pytest.mark.parametrize(
+    ("field", "type_name", "prop"),
+    [
+        (
+            _INTUNE_FIELDS["run_as_account"],
+            "win32LobAppInstallExperience",
+            "runAsAccount",
+        ),
+        (
+            _INTUNE_FIELDS["device_restart_behavior"],
+            "win32LobAppInstallExperience",
+            "deviceRestartBehavior",
+        ),
+        (_DEPLOYMENT_INSTALL_FIELDS["intent"], "mobileAppAssignment", "intent"),
+    ],
+    ids=["run_as_account", "device_restart_behavior", "intent"],
+)
+def test_recipe_values_are_in_the_schema(schemas, field, type_name, prop) -> None:
+    """Tests that every value a recipe may give a setting is one Graph accepts."""
+    beta = schemas["beta"]
+    accepted = beta.enums[_short(beta.members(type_name)[prop])]
+
+    assert field.allowed
+    assert set(field.allowed) <= accepted
 
 
 def test_a_property_of_the_other_version_is_caught(schemas) -> None:

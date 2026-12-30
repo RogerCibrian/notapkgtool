@@ -93,6 +93,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     detection and requirements scripts. The docs said it also covered the
     installer, but Graph does not define such a setting for an app, and
     NAPT no longer sends one
+- `napt upload` no longer fails when `intune.minimum_supported_windows_release`
+    is a Windows 10 release older than 21H2, such as `Windows10_1607`. Intune
+    spells those differently, and NAPT now translates them. `napt validate`
+    says what to write for a bare `1607`, and warns about a release Intune
+    is not known to accept (Windows 11 25H2 at the time of writing) instead
+    of leaving the upload to fail
 
 ## [0.12.0] - 2026-10-05
 

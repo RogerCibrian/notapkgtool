@@ -74,6 +74,7 @@ from napt.upload.intunewin import (
     extract_encrypted_payload,
     parse_intunewin,
 )
+from napt.upload.windows_release import to_intune_name
 
 # Intune return codes for PSADT deployments.
 # 0    - success: clean install/uninstall
@@ -477,7 +478,9 @@ def _build_app_metadata(
 
     install_command: str = intune["install_command"]
     uninstall_command: str = intune["uninstall_command"]
-    minimum_windows_release: str = intune["minimum_supported_windows_release"]
+    minimum_windows_release = to_intune_name(
+        intune["minimum_supported_windows_release"]
+    )
 
     is_featured: bool = intune["is_featured"]
     allow_available_uninstall: bool = intune["allow_available_uninstall"]

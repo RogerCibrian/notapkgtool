@@ -1412,6 +1412,86 @@ def _validate(tmp_path, body: str):
     return validate_recipe(recipe)
 
 
+class TestMinimumWindowsRelease:
+    """Tests for intune.minimum_supported_windows_release."""
+
+    _FIELD = "intune.minimum_supported_windows_release"
+
+    def _validate_release(self, tmp_path, value: str):
+        """Validates a recipe that sets the field to ``value``, as YAML."""
+        return _validate(
+            tmp_path, f"intune:\n  minimum_supported_windows_release: {value}\n"
+        )
+
+    @pytest.mark.parametrize(
+        "release",
+        [
+            "Windows10_1607",
+            "Windows10_2004",
+            "Windows10_20H2",
+            "Windows10_21H2",
+            "Windows11_24H2",
+        ],
+    )
+    def test_known_release_is_accepted(self, tmp_path, release):
+        """Tests that a release Intune accepts passes without a warning."""
+        result = self._validate_release(tmp_path, release)
+
+        assert result.is_valid
+        assert result.warnings == []
+
+    @pytest.mark.parametrize(
+        ("value", "suggestion"),
+        [
+            ("1607", "Use 'Windows10_1607'"),
+            ('"1607"', "Use 'Windows10_1607'"),
+            ("20H2", "Use 'Windows10_20H2'"),
+            ("2H20", "Use 'Windows10_20H2'"),
+            ("22H2", "Use 'Windows10_22H2' or 'Windows11_22H2'"),
+        ],
+    )
+    def test_bare_release_names_the_spelling_to_use(self, tmp_path, value, suggestion):
+        """Tests that a release written without its Windows version, or the way
+        Intune spells it, is an error that says what to write."""
+        result = self._validate_release(tmp_path, value)
+
+        assert not result.is_valid
+        assert any(self._FIELD in e and suggestion in e for e in result.errors)
+
+    @pytest.mark.parametrize(
+        "value", ["Windows10", "Windows12_30H1", "latest", "9999", "[Windows10_1607]"]
+    )
+    def test_other_text_is_an_error(self, tmp_path, value):
+        """Tests that text that is not a release is rejected."""
+        result = self._validate_release(tmp_path, value)
+
+        assert not result.is_valid
+        assert any(err.startswith(self._FIELD) for err in result.errors)
+
+    def test_only_ascii_digits_are_a_release(self, tmp_path):
+        """Tests that digits of another script are rejected, with a message a
+        plain Windows console can print."""
+        # 1607 in Arabic-Indic digits, which start at U+0660, as YAML escapes.
+        digits = "".join(rf"\u{0x0660 + int(d):04x}" for d in "1607")
+        result = self._validate_release(tmp_path, f'"Windows10_{digits}"')
+
+        assert result.warnings == []
+        assert len(result.errors) == 1
+        assert result.errors[0].isascii()
+
+    @pytest.mark.parametrize("release", ["Windows11_25H2", "Windows10_1511"])
+    def test_unknown_release_is_a_warning(self, tmp_path, release):
+        """Tests that a well-formed release NAPT does not know is let through
+        with a warning, so a new Windows release needs no NAPT update."""
+        result = self._validate_release(tmp_path, release)
+
+        assert result.is_valid
+        assert len(result.warnings) == 1
+        assert result.warnings[0].startswith(f"{self._FIELD}: '{release}'")
+        assert "napt upload" in result.warnings[0]
+        assert "Windows11_24H2" in result.warnings[0]
+
+
 class TestIntegerFields:
     """Tests that integer fields reject booleans and out-of-range values."""
 
