@@ -93,7 +93,7 @@ Consult the `Docstrings` section's test-docstring guidance. Ruff D rules are dis
 
 ### Test coverage of the diff (napt/**/*.py)
 
-When the diff adds or changes lines in `napt/**/*.py`, check whether any unit test executes them. Run the unit suite with coverage (about 6 seconds):
+When the diff adds or changes lines in `napt/**/*.py`, check whether any unit test executes them. Run the unit suite with coverage:
 
 ```
 .venv/Scripts/python.exe -m pytest tests/ -m "not integration" -q --cov -p no:cacheprovider
