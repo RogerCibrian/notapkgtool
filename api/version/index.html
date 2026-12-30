@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1910,33 +1910,33 @@ process.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>napt/version.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#__codelineno-0-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="nd">@cache</span>
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="w">    </span><span class="sd">"""Returns the installed NAPT package version.</span>
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32"></a>
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">    Reads the version from the installed distribution metadata (sourced</span>
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">    from ``pyproject.toml`` at install time). The lookup scans installed</span>
-</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">    package metadata, so the result is cached for the life of the</span>
-</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">    process.</span>
-</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37"></a>
-</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">    Returns:</span>
-</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">        Version string, for example ``"0.9.0"``.</span>
-</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40"></a>
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41"></a><span class="sd">    """</span>
-</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42"></a>    <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"napt"</span><span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#napt.version.get_version--source--__codelineno-0-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="napt.version.get_version--source--__span-0-29"><a id="napt.version.get_version--source--__codelineno-0-29" name="napt.version.get_version--source--__codelineno-0-29"></a><span class="nd">@cache</span>
+</span><span id="napt.version.get_version--source--__span-0-30"><a id="napt.version.get_version--source--__codelineno-0-30" name="napt.version.get_version--source--__codelineno-0-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="napt.version.get_version--source--__span-0-31"><a id="napt.version.get_version--source--__codelineno-0-31" name="napt.version.get_version--source--__codelineno-0-31"></a><span class="w">    </span><span class="sd">"""Returns the installed NAPT package version.</span>
+</span><span id="napt.version.get_version--source--__span-0-32"><a id="napt.version.get_version--source--__codelineno-0-32" name="napt.version.get_version--source--__codelineno-0-32"></a>
+</span><span id="napt.version.get_version--source--__span-0-33"><a id="napt.version.get_version--source--__codelineno-0-33" name="napt.version.get_version--source--__codelineno-0-33"></a><span class="sd">    Reads the version from the installed distribution metadata (sourced</span>
+</span><span id="napt.version.get_version--source--__span-0-34"><a id="napt.version.get_version--source--__codelineno-0-34" name="napt.version.get_version--source--__codelineno-0-34"></a><span class="sd">    from ``pyproject.toml`` at install time). The lookup scans installed</span>
+</span><span id="napt.version.get_version--source--__span-0-35"><a id="napt.version.get_version--source--__codelineno-0-35" name="napt.version.get_version--source--__codelineno-0-35"></a><span class="sd">    package metadata, so the result is cached for the life of the</span>
+</span><span id="napt.version.get_version--source--__span-0-36"><a id="napt.version.get_version--source--__codelineno-0-36" name="napt.version.get_version--source--__codelineno-0-36"></a><span class="sd">    process.</span>
+</span><span id="napt.version.get_version--source--__span-0-37"><a id="napt.version.get_version--source--__codelineno-0-37" name="napt.version.get_version--source--__codelineno-0-37"></a>
+</span><span id="napt.version.get_version--source--__span-0-38"><a id="napt.version.get_version--source--__codelineno-0-38" name="napt.version.get_version--source--__codelineno-0-38"></a><span class="sd">    Returns:</span>
+</span><span id="napt.version.get_version--source--__span-0-39"><a id="napt.version.get_version--source--__codelineno-0-39" name="napt.version.get_version--source--__codelineno-0-39"></a><span class="sd">        Version string, for example ``"0.9.0"``.</span>
+</span><span id="napt.version.get_version--source--__span-0-40"><a id="napt.version.get_version--source--__codelineno-0-40" name="napt.version.get_version--source--__codelineno-0-40"></a>
+</span><span id="napt.version.get_version--source--__span-0-41"><a id="napt.version.get_version--source--__codelineno-0-41" name="napt.version.get_version--source--__codelineno-0-41"></a><span class="sd">    """</span>
+</span><span id="napt.version.get_version--source--__span-0-42"><a id="napt.version.get_version--source--__codelineno-0-42" name="napt.version.get_version--source--__codelineno-0-42"></a>    <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"napt"</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1999,10 +1999,10 @@ process.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

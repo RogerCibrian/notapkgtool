@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2103,67 +2103,67 @@ matching (supports * and ? wildcards). If False, use exact -eq match.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>napt/build/registry_scripts.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-74"> 74</a></span>
-<span class="normal"><a href="#__codelineno-0-75"> 75</a></span>
-<span class="normal"><a href="#__codelineno-0-76"> 76</a></span>
-<span class="normal"><a href="#__codelineno-0-77"> 77</a></span>
-<span class="normal"><a href="#__codelineno-0-78"> 78</a></span>
-<span class="normal"><a href="#__codelineno-0-79"> 79</a></span>
-<span class="normal"><a href="#__codelineno-0-80"> 80</a></span>
-<span class="normal"><a href="#__codelineno-0-81"> 81</a></span>
-<span class="normal"><a href="#__codelineno-0-82"> 82</a></span>
-<span class="normal"><a href="#__codelineno-0-83"> 83</a></span>
-<span class="normal"><a href="#__codelineno-0-84"> 84</a></span>
-<span class="normal"><a href="#__codelineno-0-85"> 85</a></span>
-<span class="normal"><a href="#__codelineno-0-86"> 86</a></span>
-<span class="normal"><a href="#__codelineno-0-87"> 87</a></span>
-<span class="normal"><a href="#__codelineno-0-88"> 88</a></span>
-<span class="normal"><a href="#__codelineno-0-89"> 89</a></span>
-<span class="normal"><a href="#__codelineno-0-90"> 90</a></span>
-<span class="normal"><a href="#__codelineno-0-91"> 91</a></span>
-<span class="normal"><a href="#__codelineno-0-92"> 92</a></span>
-<span class="normal"><a href="#__codelineno-0-93"> 93</a></span>
-<span class="normal"><a href="#__codelineno-0-94"> 94</a></span>
-<span class="normal"><a href="#__codelineno-0-95"> 95</a></span>
-<span class="normal"><a href="#__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#__codelineno-0-102">102</a></span>
-<span class="normal"><a href="#__codelineno-0-103">103</a></span>
-<span class="normal"><a href="#__codelineno-0-104">104</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-74"><a id="__codelineno-0-74" name="__codelineno-0-74"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-0-75"><a id="__codelineno-0-75" name="__codelineno-0-75"></a><span class="k">class</span><span class="w"> </span><span class="nc">DetectionConfig</span><span class="p">:</span>
-</span><span id="__span-0-76"><a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="w">    </span><span class="sd">"""Configuration for registry-based detection script generation.</span>
-</span><span id="__span-0-77"><a id="__codelineno-0-77" name="__codelineno-0-77"></a>
-</span><span id="__span-0-78"><a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">    Attributes:</span>
-</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">        app_name: Application name to search for in registry DisplayName.</span>
-</span><span id="__span-0-80"><a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">        version: Expected version string to match.</span>
-</span><span id="__span-0-81"><a id="__codelineno-0-81" name="__codelineno-0-81"></a><span class="sd">        log_rotation_mb: Maximum log file size in MB before rotation.</span>
-</span><span id="__span-0-82"><a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">        exact_match: If True, version must match exactly. If False, minimum</span>
-</span><span id="__span-0-83"><a id="__codelineno-0-83" name="__codelineno-0-83"></a><span class="sd">            version comparison (remote &gt;= expected).</span>
-</span><span id="__span-0-84"><a id="__codelineno-0-84" name="__codelineno-0-84"></a><span class="sd">        is_msi_installer: If True, only match registry entries written by</span>
-</span><span id="__span-0-85"><a id="__codelineno-0-85" name="__codelineno-0-85"></a><span class="sd">            Windows Installer (WindowsInstaller=1), so an EXE edition of the</span>
-</span><span id="__span-0-86"><a id="__codelineno-0-86" name="__codelineno-0-86"></a><span class="sd">            same software is not mistaken for the MSI. If False, match any</span>
-</span><span id="__span-0-87"><a id="__codelineno-0-87" name="__codelineno-0-87"></a><span class="sd">            entry, since an EXE may install through an embedded MSI.</span>
-</span><span id="__span-0-88"><a id="__codelineno-0-88" name="__codelineno-0-88"></a><span class="sd">        expected_architecture: Architecture filter for registry view selection.</span>
-</span><span id="__span-0-89"><a id="__codelineno-0-89" name="__codelineno-0-89"></a><span class="sd">            - "x86": Check only 32-bit registry view</span>
-</span><span id="__span-0-90"><a id="__codelineno-0-90" name="__codelineno-0-90"></a><span class="sd">            - "x64": Check only 64-bit registry view</span>
-</span><span id="__span-0-91"><a id="__codelineno-0-91" name="__codelineno-0-91"></a><span class="sd">            - "arm64": Check only 64-bit registry view (ARM64 uses 64-bit registry)</span>
-</span><span id="__span-0-92"><a id="__codelineno-0-92" name="__codelineno-0-92"></a><span class="sd">            - "any": Check both 32-bit and 64-bit views (permissive)</span>
-</span><span id="__span-0-93"><a id="__codelineno-0-93" name="__codelineno-0-93"></a><span class="sd">        use_wildcard: If True, use PowerShell -like operator for DisplayName</span>
-</span><span id="__span-0-94"><a id="__codelineno-0-94" name="__codelineno-0-94"></a><span class="sd">            matching (supports * and ? wildcards). If False, use exact -eq match.</span>
-</span><span id="__span-0-95"><a id="__codelineno-0-95" name="__codelineno-0-95"></a>
-</span><span id="__span-0-96"><a id="__codelineno-0-96" name="__codelineno-0-96"></a><span class="sd">    """</span>
-</span><span id="__span-0-97"><a id="__codelineno-0-97" name="__codelineno-0-97"></a>
-</span><span id="__span-0-98"><a id="__codelineno-0-98" name="__codelineno-0-98"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-0-99"><a id="__codelineno-0-99" name="__codelineno-0-99"></a>    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-0-100"><a id="__codelineno-0-100" name="__codelineno-0-100"></a>    <span class="n">log_rotation_mb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
-</span><span id="__span-0-101"><a id="__codelineno-0-101" name="__codelineno-0-101"></a>    <span class="n">exact_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="__span-0-102"><a id="__codelineno-0-102" name="__codelineno-0-102"></a>    <span class="n">is_msi_installer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="__span-0-103"><a id="__codelineno-0-103" name="__codelineno-0-103"></a>    <span class="n">expected_architecture</span><span class="p">:</span> <span class="n">ArchitectureMode</span> <span class="o">=</span> <span class="s2">"any"</span>
-</span><span id="__span-0-104"><a id="__codelineno-0-104" name="__codelineno-0-104"></a>    <span class="n">use_wildcard</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-104">104</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-74"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-74" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-74"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-75"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-75" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-75"></a><span class="k">class</span><span class="w"> </span><span class="nc">DetectionConfig</span><span class="p">:</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-76"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-76" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-76"></a><span class="w">    </span><span class="sd">"""Configuration for registry-based detection script generation.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-77"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-77" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-77"></a>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-78"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-78" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-78"></a><span class="sd">    Attributes:</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-79"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-79" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-79"></a><span class="sd">        app_name: Application name to search for in registry DisplayName.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-80"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-80" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-80"></a><span class="sd">        version: Expected version string to match.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-81"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-81" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-81"></a><span class="sd">        log_rotation_mb: Maximum log file size in MB before rotation.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-82"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-82" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-82"></a><span class="sd">        exact_match: If True, version must match exactly. If False, minimum</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-83"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-83" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-83"></a><span class="sd">            version comparison (remote &gt;= expected).</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-84"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-84" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-84"></a><span class="sd">        is_msi_installer: If True, only match registry entries written by</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-85"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-85" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-85"></a><span class="sd">            Windows Installer (WindowsInstaller=1), so an EXE edition of the</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-86"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-86" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-86"></a><span class="sd">            same software is not mistaken for the MSI. If False, match any</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-87"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-87" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-87"></a><span class="sd">            entry, since an EXE may install through an embedded MSI.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-88"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-88" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-88"></a><span class="sd">        expected_architecture: Architecture filter for registry view selection.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-89"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-89" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-89"></a><span class="sd">            - "x86": Check only 32-bit registry view</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-90"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-90" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-90"></a><span class="sd">            - "x64": Check only 64-bit registry view</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-91"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-91" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-91"></a><span class="sd">            - "arm64": Check only 64-bit registry view (ARM64 uses 64-bit registry)</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-92"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-92" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-92"></a><span class="sd">            - "any": Check both 32-bit and 64-bit views (permissive)</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-93"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-93" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-93"></a><span class="sd">        use_wildcard: If True, use PowerShell -like operator for DisplayName</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-94"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-94" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-94"></a><span class="sd">            matching (supports * and ? wildcards). If False, use exact -eq match.</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-95"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-95" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-95"></a>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-96"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-96" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-96"></a><span class="sd">    """</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-97"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-97" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-97"></a>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-98"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-98" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-98"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-99"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-99" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-99"></a>    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-100"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-100" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-100"></a>    <span class="n">log_rotation_mb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-101"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-101" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-101"></a>    <span class="n">exact_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-102"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-102" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-102"></a>    <span class="n">is_msi_installer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-103"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-103" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-103"></a>    <span class="n">expected_architecture</span><span class="p">:</span> <span class="n">ArchitectureMode</span> <span class="o">=</span> <span class="s2">"any"</span>
+</span><span id="napt.build.registry_scripts.DetectionConfig--source--__span-0-104"><a id="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-104" name="napt.build.registry_scripts.DetectionConfig--source--__codelineno-0-104"></a>    <span class="n">use_wildcard</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -2306,61 +2306,61 @@ matching (supports * and ? wildcards). If False, use exact -eq match.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>napt/build/registry_scripts.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-107">107</a></span>
-<span class="normal"><a href="#__codelineno-0-108">108</a></span>
-<span class="normal"><a href="#__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#__codelineno-0-115">115</a></span>
-<span class="normal"><a href="#__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#__codelineno-0-117">117</a></span>
-<span class="normal"><a href="#__codelineno-0-118">118</a></span>
-<span class="normal"><a href="#__codelineno-0-119">119</a></span>
-<span class="normal"><a href="#__codelineno-0-120">120</a></span>
-<span class="normal"><a href="#__codelineno-0-121">121</a></span>
-<span class="normal"><a href="#__codelineno-0-122">122</a></span>
-<span class="normal"><a href="#__codelineno-0-123">123</a></span>
-<span class="normal"><a href="#__codelineno-0-124">124</a></span>
-<span class="normal"><a href="#__codelineno-0-125">125</a></span>
-<span class="normal"><a href="#__codelineno-0-126">126</a></span>
-<span class="normal"><a href="#__codelineno-0-127">127</a></span>
-<span class="normal"><a href="#__codelineno-0-128">128</a></span>
-<span class="normal"><a href="#__codelineno-0-129">129</a></span>
-<span class="normal"><a href="#__codelineno-0-130">130</a></span>
-<span class="normal"><a href="#__codelineno-0-131">131</a></span>
-<span class="normal"><a href="#__codelineno-0-132">132</a></span>
-<span class="normal"><a href="#__codelineno-0-133">133</a></span>
-<span class="normal"><a href="#__codelineno-0-134">134</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-107"><a id="__codelineno-0-107" name="__codelineno-0-107"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-0-108"><a id="__codelineno-0-108" name="__codelineno-0-108"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequirementsConfig</span><span class="p">:</span>
-</span><span id="__span-0-109"><a id="__codelineno-0-109" name="__codelineno-0-109"></a><span class="w">    </span><span class="sd">"""Configuration for registry-based requirements script generation.</span>
-</span><span id="__span-0-110"><a id="__codelineno-0-110" name="__codelineno-0-110"></a>
-</span><span id="__span-0-111"><a id="__codelineno-0-111" name="__codelineno-0-111"></a><span class="sd">    Attributes:</span>
-</span><span id="__span-0-112"><a id="__codelineno-0-112" name="__codelineno-0-112"></a><span class="sd">        app_name: Application name to search for in registry DisplayName.</span>
-</span><span id="__span-0-113"><a id="__codelineno-0-113" name="__codelineno-0-113"></a><span class="sd">        version: Target version string (requirement met if installed &lt; this).</span>
-</span><span id="__span-0-114"><a id="__codelineno-0-114" name="__codelineno-0-114"></a><span class="sd">        log_rotation_mb: Maximum log file size in MB before rotation.</span>
-</span><span id="__span-0-115"><a id="__codelineno-0-115" name="__codelineno-0-115"></a><span class="sd">        is_msi_installer: If True, only match registry entries written by</span>
-</span><span id="__span-0-116"><a id="__codelineno-0-116" name="__codelineno-0-116"></a><span class="sd">            Windows Installer (WindowsInstaller=1), so an EXE edition of the</span>
-</span><span id="__span-0-117"><a id="__codelineno-0-117" name="__codelineno-0-117"></a><span class="sd">            same software is not mistaken for the MSI. If False, match any</span>
-</span><span id="__span-0-118"><a id="__codelineno-0-118" name="__codelineno-0-118"></a><span class="sd">            entry, since an EXE may install through an embedded MSI.</span>
-</span><span id="__span-0-119"><a id="__codelineno-0-119" name="__codelineno-0-119"></a><span class="sd">        expected_architecture: Architecture filter for registry view selection.</span>
-</span><span id="__span-0-120"><a id="__codelineno-0-120" name="__codelineno-0-120"></a><span class="sd">            - "x86": Check only 32-bit registry view</span>
-</span><span id="__span-0-121"><a id="__codelineno-0-121" name="__codelineno-0-121"></a><span class="sd">            - "x64": Check only 64-bit registry view</span>
-</span><span id="__span-0-122"><a id="__codelineno-0-122" name="__codelineno-0-122"></a><span class="sd">            - "arm64": Check only 64-bit registry view (ARM64 uses 64-bit registry)</span>
-</span><span id="__span-0-123"><a id="__codelineno-0-123" name="__codelineno-0-123"></a><span class="sd">            - "any": Check both 32-bit and 64-bit views (permissive)</span>
-</span><span id="__span-0-124"><a id="__codelineno-0-124" name="__codelineno-0-124"></a><span class="sd">        use_wildcard: If True, use PowerShell -like operator for DisplayName</span>
-</span><span id="__span-0-125"><a id="__codelineno-0-125" name="__codelineno-0-125"></a><span class="sd">            matching (supports * and ? wildcards). If False, use exact -eq match.</span>
-</span><span id="__span-0-126"><a id="__codelineno-0-126" name="__codelineno-0-126"></a>
-</span><span id="__span-0-127"><a id="__codelineno-0-127" name="__codelineno-0-127"></a><span class="sd">    """</span>
-</span><span id="__span-0-128"><a id="__codelineno-0-128" name="__codelineno-0-128"></a>
-</span><span id="__span-0-129"><a id="__codelineno-0-129" name="__codelineno-0-129"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-0-130"><a id="__codelineno-0-130" name="__codelineno-0-130"></a>    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-0-131"><a id="__codelineno-0-131" name="__codelineno-0-131"></a>    <span class="n">log_rotation_mb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
-</span><span id="__span-0-132"><a id="__codelineno-0-132" name="__codelineno-0-132"></a>    <span class="n">is_msi_installer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="__span-0-133"><a id="__codelineno-0-133" name="__codelineno-0-133"></a>    <span class="n">expected_architecture</span><span class="p">:</span> <span class="n">ArchitectureMode</span> <span class="o">=</span> <span class="s2">"any"</span>
-</span><span id="__span-0-134"><a id="__codelineno-0-134" name="__codelineno-0-134"></a>    <span class="n">use_wildcard</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-134">134</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-107"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-107" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-107"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-108"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-108" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-108"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequirementsConfig</span><span class="p">:</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-109"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-109" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-109"></a><span class="w">    </span><span class="sd">"""Configuration for registry-based requirements script generation.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-110"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-110" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-110"></a>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-111"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-111" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-111"></a><span class="sd">    Attributes:</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-112"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-112" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-112"></a><span class="sd">        app_name: Application name to search for in registry DisplayName.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-113"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-113" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-113"></a><span class="sd">        version: Target version string (requirement met if installed &lt; this).</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-114"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-114" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-114"></a><span class="sd">        log_rotation_mb: Maximum log file size in MB before rotation.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-115"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-115" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-115"></a><span class="sd">        is_msi_installer: If True, only match registry entries written by</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-116"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-116" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-116"></a><span class="sd">            Windows Installer (WindowsInstaller=1), so an EXE edition of the</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-117"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-117" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-117"></a><span class="sd">            same software is not mistaken for the MSI. If False, match any</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-118"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-118" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-118"></a><span class="sd">            entry, since an EXE may install through an embedded MSI.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-119"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-119" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-119"></a><span class="sd">        expected_architecture: Architecture filter for registry view selection.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-120"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-120" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-120"></a><span class="sd">            - "x86": Check only 32-bit registry view</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-121"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-121" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-121"></a><span class="sd">            - "x64": Check only 64-bit registry view</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-122"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-122" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-122"></a><span class="sd">            - "arm64": Check only 64-bit registry view (ARM64 uses 64-bit registry)</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-123"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-123" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-123"></a><span class="sd">            - "any": Check both 32-bit and 64-bit views (permissive)</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-124"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-124" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-124"></a><span class="sd">        use_wildcard: If True, use PowerShell -like operator for DisplayName</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-125"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-125" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-125"></a><span class="sd">            matching (supports * and ? wildcards). If False, use exact -eq match.</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-126"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-126" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-126"></a>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-127"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-127" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-127"></a><span class="sd">    """</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-128"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-128" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-128"></a>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-129"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-129" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-129"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-130"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-130" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-130"></a>    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-131"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-131" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-131"></a>    <span class="n">log_rotation_mb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-132"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-132" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-132"></a>    <span class="n">is_msi_installer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-133"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-133" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-133"></a>    <span class="n">expected_architecture</span><span class="p">:</span> <span class="n">ArchitectureMode</span> <span class="o">=</span> <span class="s2">"any"</span>
+</span><span id="napt.build.registry_scripts.RequirementsConfig--source--__span-0-134"><a id="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-134" name="napt.build.registry_scripts.RequirementsConfig--source--__codelineno-0-134"></a>    <span class="n">use_wildcard</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -2493,7 +2493,7 @@ if primary locations are unavailable.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="PackagingError">PackagingError</span></code>
+                  <code>PackagingError</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2508,140 +2508,140 @@ if primary locations are unavailable.</p>
 <details class="example" open>
   <summary>Example</summary>
   <p>Generate script with default settings:
-    <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">napt.build.registry_scripts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">DetectionConfig</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">generate_detection_script</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">DetectionConfig</span><span class="p">(</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">app_name</span><span class="o">=</span><span class="s2">"Google Chrome"</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">version</span><span class="o">=</span><span class="s2">"131.0.6778.86"</span><span class="p">,</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">script_path</span> <span class="o">=</span> <span class="n">generate_detection_script</span><span class="p">(</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">config</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">Path</span><span class="p">(</span><span class="s2">"detection.ps1"</span><span class="p">),</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
+    <div class="language-python highlight"><pre><span></span><code><span id="napt.build.registry_scripts.generate_detection_script--__span-0-1"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-1" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-1" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-2"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-2" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-2" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">napt.build.registry_scripts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-3"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-3" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-3" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-3"></a>    <span class="n">DetectionConfig</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-4"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-4" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-4" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-4"></a>    <span class="n">generate_detection_script</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-5"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-5" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-5" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-5"></a><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-6"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-6" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-6" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-6"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-7"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-7" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-7" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">DetectionConfig</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-8"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-8" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-8" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-8"></a>    <span class="n">app_name</span><span class="o">=</span><span class="s2">"Google Chrome"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-9"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-9" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-9" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-9"></a>    <span class="n">version</span><span class="o">=</span><span class="s2">"131.0.6778.86"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-10"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-10" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-10" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-10"></a><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-11"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-11" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-11" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-11"></a><span class="n">script_path</span> <span class="o">=</span> <span class="n">generate_detection_script</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-12"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-12" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-12" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-12"></a>    <span class="n">config</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-13"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-13" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-13" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-13"></a>    <span class="n">Path</span><span class="p">(</span><span class="s2">"detection.ps1"</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--__span-0-14"><a id="napt.build.registry_scripts.generate_detection_script--__codelineno-0-14" name="napt.build.registry_scripts.generate_detection_script--__codelineno-0-14" href="#napt.build.registry_scripts.generate_detection_script--__codelineno-0-14"></a><span class="p">)</span>
 </span></code></pre></div></p>
 </details>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>napt/build/registry_scripts.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-154">154</a></span>
-<span class="normal"><a href="#__codelineno-0-155">155</a></span>
-<span class="normal"><a href="#__codelineno-0-156">156</a></span>
-<span class="normal"><a href="#__codelineno-0-157">157</a></span>
-<span class="normal"><a href="#__codelineno-0-158">158</a></span>
-<span class="normal"><a href="#__codelineno-0-159">159</a></span>
-<span class="normal"><a href="#__codelineno-0-160">160</a></span>
-<span class="normal"><a href="#__codelineno-0-161">161</a></span>
-<span class="normal"><a href="#__codelineno-0-162">162</a></span>
-<span class="normal"><a href="#__codelineno-0-163">163</a></span>
-<span class="normal"><a href="#__codelineno-0-164">164</a></span>
-<span class="normal"><a href="#__codelineno-0-165">165</a></span>
-<span class="normal"><a href="#__codelineno-0-166">166</a></span>
-<span class="normal"><a href="#__codelineno-0-167">167</a></span>
-<span class="normal"><a href="#__codelineno-0-168">168</a></span>
-<span class="normal"><a href="#__codelineno-0-169">169</a></span>
-<span class="normal"><a href="#__codelineno-0-170">170</a></span>
-<span class="normal"><a href="#__codelineno-0-171">171</a></span>
-<span class="normal"><a href="#__codelineno-0-172">172</a></span>
-<span class="normal"><a href="#__codelineno-0-173">173</a></span>
-<span class="normal"><a href="#__codelineno-0-174">174</a></span>
-<span class="normal"><a href="#__codelineno-0-175">175</a></span>
-<span class="normal"><a href="#__codelineno-0-176">176</a></span>
-<span class="normal"><a href="#__codelineno-0-177">177</a></span>
-<span class="normal"><a href="#__codelineno-0-178">178</a></span>
-<span class="normal"><a href="#__codelineno-0-179">179</a></span>
-<span class="normal"><a href="#__codelineno-0-180">180</a></span>
-<span class="normal"><a href="#__codelineno-0-181">181</a></span>
-<span class="normal"><a href="#__codelineno-0-182">182</a></span>
-<span class="normal"><a href="#__codelineno-0-183">183</a></span>
-<span class="normal"><a href="#__codelineno-0-184">184</a></span>
-<span class="normal"><a href="#__codelineno-0-185">185</a></span>
-<span class="normal"><a href="#__codelineno-0-186">186</a></span>
-<span class="normal"><a href="#__codelineno-0-187">187</a></span>
-<span class="normal"><a href="#__codelineno-0-188">188</a></span>
-<span class="normal"><a href="#__codelineno-0-189">189</a></span>
-<span class="normal"><a href="#__codelineno-0-190">190</a></span>
-<span class="normal"><a href="#__codelineno-0-191">191</a></span>
-<span class="normal"><a href="#__codelineno-0-192">192</a></span>
-<span class="normal"><a href="#__codelineno-0-193">193</a></span>
-<span class="normal"><a href="#__codelineno-0-194">194</a></span>
-<span class="normal"><a href="#__codelineno-0-195">195</a></span>
-<span class="normal"><a href="#__codelineno-0-196">196</a></span>
-<span class="normal"><a href="#__codelineno-0-197">197</a></span>
-<span class="normal"><a href="#__codelineno-0-198">198</a></span>
-<span class="normal"><a href="#__codelineno-0-199">199</a></span>
-<span class="normal"><a href="#__codelineno-0-200">200</a></span>
-<span class="normal"><a href="#__codelineno-0-201">201</a></span>
-<span class="normal"><a href="#__codelineno-0-202">202</a></span>
-<span class="normal"><a href="#__codelineno-0-203">203</a></span>
-<span class="normal"><a href="#__codelineno-0-204">204</a></span>
-<span class="normal"><a href="#__codelineno-0-205">205</a></span>
-<span class="normal"><a href="#__codelineno-0-206">206</a></span>
-<span class="normal"><a href="#__codelineno-0-207">207</a></span>
-<span class="normal"><a href="#__codelineno-0-208">208</a></span>
-<span class="normal"><a href="#__codelineno-0-209">209</a></span>
-<span class="normal"><a href="#__codelineno-0-210">210</a></span>
-<span class="normal"><a href="#__codelineno-0-211">211</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-154"><a id="__codelineno-0-154" name="__codelineno-0-154"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_detection_script</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">DetectionConfig</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="__span-0-155"><a id="__codelineno-0-155" name="__codelineno-0-155"></a><span class="w">    </span><span class="sd">"""Generates PowerShell detection script for Intune Win32 app.</span>
-</span><span id="__span-0-156"><a id="__codelineno-0-156" name="__codelineno-0-156"></a>
-</span><span id="__span-0-157"><a id="__codelineno-0-157" name="__codelineno-0-157"></a><span class="sd">    Creates a PowerShell script that checks Windows uninstall registry keys</span>
-</span><span id="__span-0-158"><a id="__codelineno-0-158" name="__codelineno-0-158"></a><span class="sd">    for software installation and version. The script uses CMTrace-formatted</span>
-</span><span id="__span-0-159"><a id="__codelineno-0-159" name="__codelineno-0-159"></a><span class="sd">    logging with verbose output, includes log rotation logic, and performs</span>
-</span><span id="__span-0-160"><a id="__codelineno-0-160" name="__codelineno-0-160"></a><span class="sd">    write permission testing with automatic fallback to alternate log locations</span>
-</span><span id="__span-0-161"><a id="__codelineno-0-161" name="__codelineno-0-161"></a><span class="sd">    if primary locations are unavailable.</span>
-</span><span id="__span-0-162"><a id="__codelineno-0-162" name="__codelineno-0-162"></a>
-</span><span id="__span-0-163"><a id="__codelineno-0-163" name="__codelineno-0-163"></a><span class="sd">    Args:</span>
-</span><span id="__span-0-164"><a id="__codelineno-0-164" name="__codelineno-0-164"></a><span class="sd">        config: Detection configuration (app name, version, logging settings).</span>
-</span><span id="__span-0-165"><a id="__codelineno-0-165" name="__codelineno-0-165"></a><span class="sd">        output_path: Path where the detection script will be saved.</span>
-</span><span id="__span-0-166"><a id="__codelineno-0-166" name="__codelineno-0-166"></a>
-</span><span id="__span-0-167"><a id="__codelineno-0-167" name="__codelineno-0-167"></a><span class="sd">    Returns:</span>
-</span><span id="__span-0-168"><a id="__codelineno-0-168" name="__codelineno-0-168"></a><span class="sd">        Path to the generated detection script.</span>
-</span><span id="__span-0-169"><a id="__codelineno-0-169" name="__codelineno-0-169"></a>
-</span><span id="__span-0-170"><a id="__codelineno-0-170" name="__codelineno-0-170"></a><span class="sd">    Raises:</span>
-</span><span id="__span-0-171"><a id="__codelineno-0-171" name="__codelineno-0-171"></a><span class="sd">        PackagingError: If the script file cannot be written.</span>
-</span><span id="__span-0-172"><a id="__codelineno-0-172" name="__codelineno-0-172"></a>
-</span><span id="__span-0-173"><a id="__codelineno-0-173" name="__codelineno-0-173"></a><span class="sd">    Example:</span>
-</span><span id="__span-0-174"><a id="__codelineno-0-174" name="__codelineno-0-174"></a><span class="sd">        Generate script with default settings:</span>
-</span><span id="__span-0-175"><a id="__codelineno-0-175" name="__codelineno-0-175"></a><span class="sd">            ```python</span>
-</span><span id="__span-0-176"><a id="__codelineno-0-176" name="__codelineno-0-176"></a><span class="sd">            from pathlib import Path</span>
-</span><span id="__span-0-177"><a id="__codelineno-0-177" name="__codelineno-0-177"></a><span class="sd">            from napt.build.registry_scripts import (</span>
-</span><span id="__span-0-178"><a id="__codelineno-0-178" name="__codelineno-0-178"></a><span class="sd">                DetectionConfig,</span>
-</span><span id="__span-0-179"><a id="__codelineno-0-179" name="__codelineno-0-179"></a><span class="sd">                generate_detection_script,</span>
-</span><span id="__span-0-180"><a id="__codelineno-0-180" name="__codelineno-0-180"></a><span class="sd">            )</span>
-</span><span id="__span-0-181"><a id="__codelineno-0-181" name="__codelineno-0-181"></a>
-</span><span id="__span-0-182"><a id="__codelineno-0-182" name="__codelineno-0-182"></a><span class="sd">            config = DetectionConfig(</span>
-</span><span id="__span-0-183"><a id="__codelineno-0-183" name="__codelineno-0-183"></a><span class="sd">                app_name="Google Chrome",</span>
-</span><span id="__span-0-184"><a id="__codelineno-0-184" name="__codelineno-0-184"></a><span class="sd">                version="131.0.6778.86",</span>
-</span><span id="__span-0-185"><a id="__codelineno-0-185" name="__codelineno-0-185"></a><span class="sd">            )</span>
-</span><span id="__span-0-186"><a id="__codelineno-0-186" name="__codelineno-0-186"></a><span class="sd">            script_path = generate_detection_script(</span>
-</span><span id="__span-0-187"><a id="__codelineno-0-187" name="__codelineno-0-187"></a><span class="sd">                config,</span>
-</span><span id="__span-0-188"><a id="__codelineno-0-188" name="__codelineno-0-188"></a><span class="sd">                Path("detection.ps1"),</span>
-</span><span id="__span-0-189"><a id="__codelineno-0-189" name="__codelineno-0-189"></a><span class="sd">            )</span>
-</span><span id="__span-0-190"><a id="__codelineno-0-190" name="__codelineno-0-190"></a><span class="sd">            ```</span>
-</span><span id="__span-0-191"><a id="__codelineno-0-191" name="__codelineno-0-191"></a>
-</span><span id="__span-0-192"><a id="__codelineno-0-192" name="__codelineno-0-192"></a><span class="sd">    """</span>
-</span><span id="__span-0-193"><a id="__codelineno-0-193" name="__codelineno-0-193"></a>    <span class="n">template</span> <span class="o">=</span> <span class="n">_load_ps_template</span><span class="p">(</span><span class="s2">"registry_detection_script.ps1"</span><span class="p">)</span>
-</span><span id="__span-0-194"><a id="__codelineno-0-194" name="__codelineno-0-194"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">substitute_ps_template</span><span class="p">(</span>
-</span><span id="__span-0-195"><a id="__codelineno-0-195" name="__codelineno-0-195"></a>        <span class="n">template</span><span class="p">,</span>
-</span><span id="__span-0-196"><a id="__codelineno-0-196" name="__codelineno-0-196"></a>        <span class="p">{</span>
-</span><span id="__span-0-197"><a id="__codelineno-0-197" name="__codelineno-0-197"></a>            <span class="s2">"$NaptAppName"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span>
-</span><span id="__span-0-198"><a id="__codelineno-0-198" name="__codelineno-0-198"></a>                <span class="n">strip_control_characters</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">app_name</span><span class="p">)</span>
-</span><span id="__span-0-199"><a id="__codelineno-0-199" name="__codelineno-0-199"></a>            <span class="p">),</span>
-</span><span id="__span-0-200"><a id="__codelineno-0-200" name="__codelineno-0-200"></a>            <span class="s2">"$NaptVersion"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">version</span><span class="p">),</span>
-</span><span id="__span-0-201"><a id="__codelineno-0-201" name="__codelineno-0-201"></a>            <span class="s2">"$NaptExactMatch"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">exact_match</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
-</span><span id="__span-0-202"><a id="__codelineno-0-202" name="__codelineno-0-202"></a>            <span class="s2">"$NaptLogRotationMb"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">log_rotation_mb</span><span class="p">),</span>
-</span><span id="__span-0-203"><a id="__codelineno-0-203" name="__codelineno-0-203"></a>            <span class="s2">"$NaptIsMsiInstaller"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">is_msi_installer</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
-</span><span id="__span-0-204"><a id="__codelineno-0-204" name="__codelineno-0-204"></a>            <span class="s2">"$NaptExpectedArchitecture"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">expected_architecture</span><span class="p">,</span>
-</span><span id="__span-0-205"><a id="__codelineno-0-205" name="__codelineno-0-205"></a>            <span class="s2">"$NaptScriptType"</span><span class="p">:</span> <span class="s2">"Detection"</span><span class="p">,</span>
-</span><span id="__span-0-206"><a id="__codelineno-0-206" name="__codelineno-0-206"></a>            <span class="s2">"$NaptLogBaseName"</span><span class="p">:</span> <span class="s2">"NAPTDetections"</span><span class="p">,</span>
-</span><span id="__span-0-207"><a id="__codelineno-0-207" name="__codelineno-0-207"></a>            <span class="s2">"$NaptFallbackScriptName"</span><span class="p">:</span> <span class="s2">"detection.ps1"</span><span class="p">,</span>
-</span><span id="__span-0-208"><a id="__codelineno-0-208" name="__codelineno-0-208"></a>        <span class="p">},</span>
-</span><span id="__span-0-209"><a id="__codelineno-0-209" name="__codelineno-0-209"></a>    <span class="p">)</span>
-</span><span id="__span-0-210"><a id="__codelineno-0-210" name="__codelineno-0-210"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">_match_operator</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">use_wildcard</span><span class="p">)</span>
-</span><span id="__span-0-211"><a id="__codelineno-0-211" name="__codelineno-0-211"></a>    <span class="k">return</span> <span class="n">write_ps_script</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"DETECTION"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"detection"</span><span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-211">211</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-154"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-154" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-154"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_detection_script</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">DetectionConfig</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-155"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-155" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-155"></a><span class="w">    </span><span class="sd">"""Generates PowerShell detection script for Intune Win32 app.</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-156"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-156" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-156"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-157"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-157" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-157"></a><span class="sd">    Creates a PowerShell script that checks Windows uninstall registry keys</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-158"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-158" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-158"></a><span class="sd">    for software installation and version. The script uses CMTrace-formatted</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-159"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-159" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-159"></a><span class="sd">    logging with verbose output, includes log rotation logic, and performs</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-160"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-160" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-160"></a><span class="sd">    write permission testing with automatic fallback to alternate log locations</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-161"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-161" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-161"></a><span class="sd">    if primary locations are unavailable.</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-162"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-162" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-162"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-163"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-163" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-163"></a><span class="sd">    Args:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-164"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-164" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-164"></a><span class="sd">        config: Detection configuration (app name, version, logging settings).</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-165"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-165" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-165"></a><span class="sd">        output_path: Path where the detection script will be saved.</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-166"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-166" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-166"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-167"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-167" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-167"></a><span class="sd">    Returns:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-168"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-168" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-168"></a><span class="sd">        Path to the generated detection script.</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-169"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-169" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-169"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-170"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-170" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-170"></a><span class="sd">    Raises:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-171"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-171" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-171"></a><span class="sd">        PackagingError: If the script file cannot be written.</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-172"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-172" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-172"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-173"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-173" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-173"></a><span class="sd">    Example:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-174"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-174" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-174"></a><span class="sd">        Generate script with default settings:</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-175"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-175" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-175"></a><span class="sd">            ```python</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-176"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-176" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-176"></a><span class="sd">            from pathlib import Path</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-177"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-177" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-177"></a><span class="sd">            from napt.build.registry_scripts import (</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-178"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-178" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-178"></a><span class="sd">                DetectionConfig,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-179"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-179" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-179"></a><span class="sd">                generate_detection_script,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-180"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-180" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-180"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-181"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-181" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-181"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-182"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-182" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-182"></a><span class="sd">            config = DetectionConfig(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-183"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-183" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-183"></a><span class="sd">                app_name="Google Chrome",</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-184"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-184" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-184"></a><span class="sd">                version="131.0.6778.86",</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-185"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-185" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-185"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-186"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-186" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-186"></a><span class="sd">            script_path = generate_detection_script(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-187"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-187" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-187"></a><span class="sd">                config,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-188"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-188" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-188"></a><span class="sd">                Path("detection.ps1"),</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-189"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-189" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-189"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-190"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-190" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-190"></a><span class="sd">            ```</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-191"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-191" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-191"></a>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-192"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-192" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-192"></a><span class="sd">    """</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-193"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-193" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-193"></a>    <span class="n">template</span> <span class="o">=</span> <span class="n">_load_ps_template</span><span class="p">(</span><span class="s2">"registry_detection_script.ps1"</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-194"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-194" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-194"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">substitute_ps_template</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-195"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-195" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-195"></a>        <span class="n">template</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-196"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-196" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-196"></a>        <span class="p">{</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-197"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-197" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-197"></a>            <span class="s2">"$NaptAppName"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-198"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-198" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-198"></a>                <span class="n">strip_control_characters</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">app_name</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-199"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-199" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-199"></a>            <span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-200"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-200" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-200"></a>            <span class="s2">"$NaptVersion"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">version</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-201"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-201" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-201"></a>            <span class="s2">"$NaptExactMatch"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">exact_match</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-202"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-202" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-202"></a>            <span class="s2">"$NaptLogRotationMb"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">log_rotation_mb</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-203"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-203" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-203"></a>            <span class="s2">"$NaptIsMsiInstaller"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">is_msi_installer</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-204"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-204" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-204"></a>            <span class="s2">"$NaptExpectedArchitecture"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">expected_architecture</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-205"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-205" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-205"></a>            <span class="s2">"$NaptScriptType"</span><span class="p">:</span> <span class="s2">"Detection"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-206"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-206" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-206"></a>            <span class="s2">"$NaptLogBaseName"</span><span class="p">:</span> <span class="s2">"NAPTDetections"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-207"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-207" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-207"></a>            <span class="s2">"$NaptFallbackScriptName"</span><span class="p">:</span> <span class="s2">"detection.ps1"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-208"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-208" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-208"></a>        <span class="p">},</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-209"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-209" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-209"></a>    <span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-210"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-210" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-210"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">_match_operator</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">use_wildcard</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_detection_script--source--__span-0-211"><a id="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-211" name="napt.build.registry_scripts.generate_detection_script--source--__codelineno-0-211"></a>    <span class="k">return</span> <span class="n">write_ps_script</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"DETECTION"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"detection"</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2756,7 +2756,7 @@ nothing otherwise. Always exits with code 0 so Intune can evaluate STDOUT.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="PackagingError">PackagingError</span></code>
+                  <code>PackagingError</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2771,140 +2771,140 @@ nothing otherwise. Always exits with code 0 so Intune can evaluate STDOUT.</p>
 <details class="example" open>
   <summary>Example</summary>
   <p>Generate script with default settings:
-    <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">napt.build.registry_scripts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">RequirementsConfig</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">generate_requirements_script</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">RequirementsConfig</span><span class="p">(</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">app_name</span><span class="o">=</span><span class="s2">"Google Chrome"</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">version</span><span class="o">=</span><span class="s2">"131.0.6778.86"</span><span class="p">,</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">script_path</span> <span class="o">=</span> <span class="n">generate_requirements_script</span><span class="p">(</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">config</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">Path</span><span class="p">(</span><span class="s2">"requirements.ps1"</span><span class="p">),</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
+    <div class="language-python highlight"><pre><span></span><code><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-1"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-1" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-1" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-2"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-2" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-2" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">napt.build.registry_scripts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-3"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-3" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-3" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-3"></a>    <span class="n">RequirementsConfig</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-4"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-4" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-4" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-4"></a>    <span class="n">generate_requirements_script</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-5"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-5" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-5" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-5"></a><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-6"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-6" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-6" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-6"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-7"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-7" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-7" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">RequirementsConfig</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-8"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-8" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-8" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-8"></a>    <span class="n">app_name</span><span class="o">=</span><span class="s2">"Google Chrome"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-9"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-9" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-9" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-9"></a>    <span class="n">version</span><span class="o">=</span><span class="s2">"131.0.6778.86"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-10"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-10" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-10" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-10"></a><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-11"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-11" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-11" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-11"></a><span class="n">script_path</span> <span class="o">=</span> <span class="n">generate_requirements_script</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-12"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-12" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-12" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-12"></a>    <span class="n">config</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-13"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-13" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-13" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-13"></a>    <span class="n">Path</span><span class="p">(</span><span class="s2">"requirements.ps1"</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--__span-0-14"><a id="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-14" name="napt.build.registry_scripts.generate_requirements_script--__codelineno-0-14" href="#napt.build.registry_scripts.generate_requirements_script--__codelineno-0-14"></a><span class="p">)</span>
 </span></code></pre></div></p>
 </details>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>napt/build/registry_scripts.py</code></summary>
-              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-214">214</a></span>
-<span class="normal"><a href="#__codelineno-0-215">215</a></span>
-<span class="normal"><a href="#__codelineno-0-216">216</a></span>
-<span class="normal"><a href="#__codelineno-0-217">217</a></span>
-<span class="normal"><a href="#__codelineno-0-218">218</a></span>
-<span class="normal"><a href="#__codelineno-0-219">219</a></span>
-<span class="normal"><a href="#__codelineno-0-220">220</a></span>
-<span class="normal"><a href="#__codelineno-0-221">221</a></span>
-<span class="normal"><a href="#__codelineno-0-222">222</a></span>
-<span class="normal"><a href="#__codelineno-0-223">223</a></span>
-<span class="normal"><a href="#__codelineno-0-224">224</a></span>
-<span class="normal"><a href="#__codelineno-0-225">225</a></span>
-<span class="normal"><a href="#__codelineno-0-226">226</a></span>
-<span class="normal"><a href="#__codelineno-0-227">227</a></span>
-<span class="normal"><a href="#__codelineno-0-228">228</a></span>
-<span class="normal"><a href="#__codelineno-0-229">229</a></span>
-<span class="normal"><a href="#__codelineno-0-230">230</a></span>
-<span class="normal"><a href="#__codelineno-0-231">231</a></span>
-<span class="normal"><a href="#__codelineno-0-232">232</a></span>
-<span class="normal"><a href="#__codelineno-0-233">233</a></span>
-<span class="normal"><a href="#__codelineno-0-234">234</a></span>
-<span class="normal"><a href="#__codelineno-0-235">235</a></span>
-<span class="normal"><a href="#__codelineno-0-236">236</a></span>
-<span class="normal"><a href="#__codelineno-0-237">237</a></span>
-<span class="normal"><a href="#__codelineno-0-238">238</a></span>
-<span class="normal"><a href="#__codelineno-0-239">239</a></span>
-<span class="normal"><a href="#__codelineno-0-240">240</a></span>
-<span class="normal"><a href="#__codelineno-0-241">241</a></span>
-<span class="normal"><a href="#__codelineno-0-242">242</a></span>
-<span class="normal"><a href="#__codelineno-0-243">243</a></span>
-<span class="normal"><a href="#__codelineno-0-244">244</a></span>
-<span class="normal"><a href="#__codelineno-0-245">245</a></span>
-<span class="normal"><a href="#__codelineno-0-246">246</a></span>
-<span class="normal"><a href="#__codelineno-0-247">247</a></span>
-<span class="normal"><a href="#__codelineno-0-248">248</a></span>
-<span class="normal"><a href="#__codelineno-0-249">249</a></span>
-<span class="normal"><a href="#__codelineno-0-250">250</a></span>
-<span class="normal"><a href="#__codelineno-0-251">251</a></span>
-<span class="normal"><a href="#__codelineno-0-252">252</a></span>
-<span class="normal"><a href="#__codelineno-0-253">253</a></span>
-<span class="normal"><a href="#__codelineno-0-254">254</a></span>
-<span class="normal"><a href="#__codelineno-0-255">255</a></span>
-<span class="normal"><a href="#__codelineno-0-256">256</a></span>
-<span class="normal"><a href="#__codelineno-0-257">257</a></span>
-<span class="normal"><a href="#__codelineno-0-258">258</a></span>
-<span class="normal"><a href="#__codelineno-0-259">259</a></span>
-<span class="normal"><a href="#__codelineno-0-260">260</a></span>
-<span class="normal"><a href="#__codelineno-0-261">261</a></span>
-<span class="normal"><a href="#__codelineno-0-262">262</a></span>
-<span class="normal"><a href="#__codelineno-0-263">263</a></span>
-<span class="normal"><a href="#__codelineno-0-264">264</a></span>
-<span class="normal"><a href="#__codelineno-0-265">265</a></span>
-<span class="normal"><a href="#__codelineno-0-266">266</a></span>
-<span class="normal"><a href="#__codelineno-0-267">267</a></span>
-<span class="normal"><a href="#__codelineno-0-268">268</a></span>
-<span class="normal"><a href="#__codelineno-0-269">269</a></span>
-<span class="normal"><a href="#__codelineno-0-270">270</a></span>
-<span class="normal"><a href="#__codelineno-0-271">271</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-214"><a id="__codelineno-0-214" name="__codelineno-0-214"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_requirements_script</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">RequirementsConfig</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="__span-0-215"><a id="__codelineno-0-215" name="__codelineno-0-215"></a><span class="w">    </span><span class="sd">"""Generates PowerShell requirements script for Intune Win32 app.</span>
-</span><span id="__span-0-216"><a id="__codelineno-0-216" name="__codelineno-0-216"></a>
-</span><span id="__span-0-217"><a id="__codelineno-0-217" name="__codelineno-0-217"></a><span class="sd">    Creates a PowerShell script that checks Windows uninstall registry keys</span>
-</span><span id="__span-0-218"><a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">    for software installation and determines if an older version is installed.</span>
-</span><span id="__span-0-219"><a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">    The script outputs "Required" if installed version &lt; target version,</span>
-</span><span id="__span-0-220"><a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">    nothing otherwise. Always exits with code 0 so Intune can evaluate STDOUT.</span>
-</span><span id="__span-0-221"><a id="__codelineno-0-221" name="__codelineno-0-221"></a>
-</span><span id="__span-0-222"><a id="__codelineno-0-222" name="__codelineno-0-222"></a><span class="sd">    Args:</span>
-</span><span id="__span-0-223"><a id="__codelineno-0-223" name="__codelineno-0-223"></a><span class="sd">        config: Requirements configuration (app name, version, logging settings).</span>
-</span><span id="__span-0-224"><a id="__codelineno-0-224" name="__codelineno-0-224"></a><span class="sd">        output_path: Path where the requirements script will be saved.</span>
-</span><span id="__span-0-225"><a id="__codelineno-0-225" name="__codelineno-0-225"></a>
-</span><span id="__span-0-226"><a id="__codelineno-0-226" name="__codelineno-0-226"></a><span class="sd">    Returns:</span>
-</span><span id="__span-0-227"><a id="__codelineno-0-227" name="__codelineno-0-227"></a><span class="sd">        Path to the generated requirements script.</span>
-</span><span id="__span-0-228"><a id="__codelineno-0-228" name="__codelineno-0-228"></a>
-</span><span id="__span-0-229"><a id="__codelineno-0-229" name="__codelineno-0-229"></a><span class="sd">    Raises:</span>
-</span><span id="__span-0-230"><a id="__codelineno-0-230" name="__codelineno-0-230"></a><span class="sd">        PackagingError: If the script file cannot be written.</span>
-</span><span id="__span-0-231"><a id="__codelineno-0-231" name="__codelineno-0-231"></a>
-</span><span id="__span-0-232"><a id="__codelineno-0-232" name="__codelineno-0-232"></a><span class="sd">    Example:</span>
-</span><span id="__span-0-233"><a id="__codelineno-0-233" name="__codelineno-0-233"></a><span class="sd">        Generate script with default settings:</span>
-</span><span id="__span-0-234"><a id="__codelineno-0-234" name="__codelineno-0-234"></a><span class="sd">            ```python</span>
-</span><span id="__span-0-235"><a id="__codelineno-0-235" name="__codelineno-0-235"></a><span class="sd">            from pathlib import Path</span>
-</span><span id="__span-0-236"><a id="__codelineno-0-236" name="__codelineno-0-236"></a><span class="sd">            from napt.build.registry_scripts import (</span>
-</span><span id="__span-0-237"><a id="__codelineno-0-237" name="__codelineno-0-237"></a><span class="sd">                RequirementsConfig,</span>
-</span><span id="__span-0-238"><a id="__codelineno-0-238" name="__codelineno-0-238"></a><span class="sd">                generate_requirements_script,</span>
-</span><span id="__span-0-239"><a id="__codelineno-0-239" name="__codelineno-0-239"></a><span class="sd">            )</span>
-</span><span id="__span-0-240"><a id="__codelineno-0-240" name="__codelineno-0-240"></a>
-</span><span id="__span-0-241"><a id="__codelineno-0-241" name="__codelineno-0-241"></a><span class="sd">            config = RequirementsConfig(</span>
-</span><span id="__span-0-242"><a id="__codelineno-0-242" name="__codelineno-0-242"></a><span class="sd">                app_name="Google Chrome",</span>
-</span><span id="__span-0-243"><a id="__codelineno-0-243" name="__codelineno-0-243"></a><span class="sd">                version="131.0.6778.86",</span>
-</span><span id="__span-0-244"><a id="__codelineno-0-244" name="__codelineno-0-244"></a><span class="sd">            )</span>
-</span><span id="__span-0-245"><a id="__codelineno-0-245" name="__codelineno-0-245"></a><span class="sd">            script_path = generate_requirements_script(</span>
-</span><span id="__span-0-246"><a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="sd">                config,</span>
-</span><span id="__span-0-247"><a id="__codelineno-0-247" name="__codelineno-0-247"></a><span class="sd">                Path("requirements.ps1"),</span>
-</span><span id="__span-0-248"><a id="__codelineno-0-248" name="__codelineno-0-248"></a><span class="sd">            )</span>
-</span><span id="__span-0-249"><a id="__codelineno-0-249" name="__codelineno-0-249"></a><span class="sd">            ```</span>
-</span><span id="__span-0-250"><a id="__codelineno-0-250" name="__codelineno-0-250"></a>
-</span><span id="__span-0-251"><a id="__codelineno-0-251" name="__codelineno-0-251"></a><span class="sd">    """</span>
-</span><span id="__span-0-252"><a id="__codelineno-0-252" name="__codelineno-0-252"></a>    <span class="n">template</span> <span class="o">=</span> <span class="n">_load_ps_template</span><span class="p">(</span><span class="s2">"registry_requirements_script.ps1"</span><span class="p">)</span>
-</span><span id="__span-0-253"><a id="__codelineno-0-253" name="__codelineno-0-253"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">substitute_ps_template</span><span class="p">(</span>
-</span><span id="__span-0-254"><a id="__codelineno-0-254" name="__codelineno-0-254"></a>        <span class="n">template</span><span class="p">,</span>
-</span><span id="__span-0-255"><a id="__codelineno-0-255" name="__codelineno-0-255"></a>        <span class="p">{</span>
-</span><span id="__span-0-256"><a id="__codelineno-0-256" name="__codelineno-0-256"></a>            <span class="s2">"$NaptAppName"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span>
-</span><span id="__span-0-257"><a id="__codelineno-0-257" name="__codelineno-0-257"></a>                <span class="n">strip_control_characters</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">app_name</span><span class="p">)</span>
-</span><span id="__span-0-258"><a id="__codelineno-0-258" name="__codelineno-0-258"></a>            <span class="p">),</span>
-</span><span id="__span-0-259"><a id="__codelineno-0-259" name="__codelineno-0-259"></a>            <span class="s2">"$NaptVersion"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">version</span><span class="p">),</span>
-</span><span id="__span-0-260"><a id="__codelineno-0-260" name="__codelineno-0-260"></a>            <span class="s2">"$NaptLogRotationMb"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">log_rotation_mb</span><span class="p">),</span>
-</span><span id="__span-0-261"><a id="__codelineno-0-261" name="__codelineno-0-261"></a>            <span class="s2">"$NaptIsMsiInstaller"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">is_msi_installer</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
-</span><span id="__span-0-262"><a id="__codelineno-0-262" name="__codelineno-0-262"></a>            <span class="s2">"$NaptExpectedArchitecture"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">expected_architecture</span><span class="p">,</span>
-</span><span id="__span-0-263"><a id="__codelineno-0-263" name="__codelineno-0-263"></a>            <span class="s2">"$NaptScriptType"</span><span class="p">:</span> <span class="s2">"Requirements"</span><span class="p">,</span>
-</span><span id="__span-0-264"><a id="__codelineno-0-264" name="__codelineno-0-264"></a>            <span class="s2">"$NaptLogBaseName"</span><span class="p">:</span> <span class="s2">"NAPTRequirements"</span><span class="p">,</span>
-</span><span id="__span-0-265"><a id="__codelineno-0-265" name="__codelineno-0-265"></a>            <span class="s2">"$NaptFallbackScriptName"</span><span class="p">:</span> <span class="s2">"requirements.ps1"</span><span class="p">,</span>
-</span><span id="__span-0-266"><a id="__codelineno-0-266" name="__codelineno-0-266"></a>        <span class="p">},</span>
-</span><span id="__span-0-267"><a id="__codelineno-0-267" name="__codelineno-0-267"></a>    <span class="p">)</span>
-</span><span id="__span-0-268"><a id="__codelineno-0-268" name="__codelineno-0-268"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">_match_operator</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">use_wildcard</span><span class="p">)</span>
-</span><span id="__span-0-269"><a id="__codelineno-0-269" name="__codelineno-0-269"></a>    <span class="k">return</span> <span class="n">write_ps_script</span><span class="p">(</span>
-</span><span id="__span-0-270"><a id="__codelineno-0-270" name="__codelineno-0-270"></a>        <span class="n">script</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"REQUIREMENTS"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"requirements"</span>
-</span><span id="__span-0-271"><a id="__codelineno-0-271" name="__codelineno-0-271"></a>    <span class="p">)</span>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-229">229</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-230">230</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-231">231</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-232">232</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-244">244</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-245">245</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-246">246</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-247">247</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-248">248</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-249">249</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-250">250</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-251">251</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-252">252</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-253">253</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-254">254</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-255">255</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-261">261</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-262">262</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-263">263</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-266">266</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-267">267</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-268">268</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-269">269</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-270">270</a></span>
+<span class="normal"><a href="#napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-271">271</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-214"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-214" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-214"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_requirements_script</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">RequirementsConfig</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-215"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-215" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-215"></a><span class="w">    </span><span class="sd">"""Generates PowerShell requirements script for Intune Win32 app.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-216"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-216" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-216"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-217"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-217" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-217"></a><span class="sd">    Creates a PowerShell script that checks Windows uninstall registry keys</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-218"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-218" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-218"></a><span class="sd">    for software installation and determines if an older version is installed.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-219"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-219" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-219"></a><span class="sd">    The script outputs "Required" if installed version &lt; target version,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-220"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-220" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-220"></a><span class="sd">    nothing otherwise. Always exits with code 0 so Intune can evaluate STDOUT.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-221"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-221" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-221"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-222"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-222" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-222"></a><span class="sd">    Args:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-223"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-223" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-223"></a><span class="sd">        config: Requirements configuration (app name, version, logging settings).</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-224"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-224" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-224"></a><span class="sd">        output_path: Path where the requirements script will be saved.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-225"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-225" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-225"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-226"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-226" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-226"></a><span class="sd">    Returns:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-227"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-227" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-227"></a><span class="sd">        Path to the generated requirements script.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-228"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-228" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-228"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-229"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-229" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-229"></a><span class="sd">    Raises:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-230"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-230" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-230"></a><span class="sd">        PackagingError: If the script file cannot be written.</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-231"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-231" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-231"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-232"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-232" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-232"></a><span class="sd">    Example:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-233"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-233" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-233"></a><span class="sd">        Generate script with default settings:</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-234"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-234" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-234"></a><span class="sd">            ```python</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-235"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-235" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-235"></a><span class="sd">            from pathlib import Path</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-236"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-236" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-236"></a><span class="sd">            from napt.build.registry_scripts import (</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-237"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-237" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-237"></a><span class="sd">                RequirementsConfig,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-238"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-238" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-238"></a><span class="sd">                generate_requirements_script,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-239"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-239" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-239"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-240"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-240" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-240"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-241"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-241" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-241"></a><span class="sd">            config = RequirementsConfig(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-242"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-242" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-242"></a><span class="sd">                app_name="Google Chrome",</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-243"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-243" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-243"></a><span class="sd">                version="131.0.6778.86",</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-244"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-244" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-244"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-245"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-245" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-245"></a><span class="sd">            script_path = generate_requirements_script(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-246"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-246" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-246"></a><span class="sd">                config,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-247"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-247" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-247"></a><span class="sd">                Path("requirements.ps1"),</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-248"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-248" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-248"></a><span class="sd">            )</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-249"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-249" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-249"></a><span class="sd">            ```</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-250"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-250" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-250"></a>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-251"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-251" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-251"></a><span class="sd">    """</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-252"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-252" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-252"></a>    <span class="n">template</span> <span class="o">=</span> <span class="n">_load_ps_template</span><span class="p">(</span><span class="s2">"registry_requirements_script.ps1"</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-253"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-253" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-253"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">substitute_ps_template</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-254"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-254" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-254"></a>        <span class="n">template</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-255"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-255" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-255"></a>        <span class="p">{</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-256"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-256" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-256"></a>            <span class="s2">"$NaptAppName"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-257"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-257" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-257"></a>                <span class="n">strip_control_characters</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">app_name</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-258"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-258" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-258"></a>            <span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-259"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-259" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-259"></a>            <span class="s2">"$NaptVersion"</span><span class="p">:</span> <span class="n">ps_escape_double_quoted</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">version</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-260"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-260" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-260"></a>            <span class="s2">"$NaptLogRotationMb"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">log_rotation_mb</span><span class="p">),</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-261"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-261" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-261"></a>            <span class="s2">"$NaptIsMsiInstaller"</span><span class="p">:</span> <span class="s2">"$True"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">is_msi_installer</span> <span class="k">else</span> <span class="s2">"$False"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-262"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-262" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-262"></a>            <span class="s2">"$NaptExpectedArchitecture"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">expected_architecture</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-263"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-263" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-263"></a>            <span class="s2">"$NaptScriptType"</span><span class="p">:</span> <span class="s2">"Requirements"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-264"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-264" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-264"></a>            <span class="s2">"$NaptLogBaseName"</span><span class="p">:</span> <span class="s2">"NAPTRequirements"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-265"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-265" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-265"></a>            <span class="s2">"$NaptFallbackScriptName"</span><span class="p">:</span> <span class="s2">"requirements.ps1"</span><span class="p">,</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-266"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-266" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-266"></a>        <span class="p">},</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-267"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-267" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-267"></a>    <span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-268"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-268" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-268"></a>    <span class="n">script</span> <span class="o">=</span> <span class="n">_match_operator</span><span class="p">(</span><span class="n">script</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">use_wildcard</span><span class="p">)</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-269"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-269" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-269"></a>    <span class="k">return</span> <span class="n">write_ps_script</span><span class="p">(</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-270"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-270" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-270"></a>        <span class="n">script</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"REQUIREMENTS"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"requirements"</span>
+</span><span id="napt.build.registry_scripts.generate_requirements_script--source--__span-0-271"><a id="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-271" name="napt.build.registry_scripts.generate_requirements_script--source--__codelineno-0-271"></a>    <span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2967,10 +2967,10 @@ nothing otherwise. Always exits with code 0 so Intune can evaluate STDOUT.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

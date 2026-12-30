@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3105,7 +3105,16 @@ recipes whose pattern (or <code>api_json</code> value) keeps a prefix.</p>
    cached.
    The GitHub API calls send <code>GITHUB_TOKEN</code> from the environment when it is
    set, since unauthenticated calls share a limit of 60 per hour per address.</li>
-<li><strong>Create build directory</strong> - Creates <code>builds/{app_id}/{version}/</code>.</li>
+<li><strong>Create build directory</strong> - Builds into a hidden staging folder beside
+   <code>builds/{app_id}/{version}/</code> and swaps it in once every file is written.
+   An earlier build of the version is moved aside only then and deleted
+   once the new one is in place, so the version folder never holds a
+   half-written or half-deleted build.
+   A failed build, or an earlier build that cannot be moved aside because
+   a file under it is open in another program, leaves the earlier build as
+   it was.
+   If NAPT is killed in the middle of the swap, the next build of that
+   version puts the earlier one back before staging the new one.</li>
 <li><strong>Copy PSADT template</strong> - Copies the cached template into <code>packagefiles/</code>
    unchanged (see <a href="#directory-structure">Directory structure</a>).</li>
 <li><strong>Generate deployment script</strong> - Generates <code>Invoke-AppDeployToolkit.ps1</code>
@@ -3370,13 +3379,15 @@ To replace or pin an icon, see
    (default: <code>"latest"</code>).
    The tool is cached under <code>cache/intunewin/{version}/</code> (under
    <code>directories.cache</code>), so each pinned release is stored independently.</li>
-<li><strong>Create package</strong> - Replaces <code>packages/{app_id}/{version}/</code> and runs
-   <code>IntuneWinAppUtil.exe</code> into it:<ul>
+<li><strong>Create package</strong> - Runs <code>IntuneWinAppUtil.exe</code> into a hidden staging
+   folder beside <code>packages/{app_id}/{version}/</code>, which takes that name once
+   the package, scripts, and manifest are all written:<ul>
 <li>Input: the build's <code>packagefiles/</code> subdirectory (PSADT structure)</li>
 <li>Output: <code>Invoke-AppDeployToolkit.intunewin</code> in
   <code>packages/{app_id}/{version}/</code></li>
-<li>Other versions' package folders are never touched, and a failed run
-  leaves them as they were.</li>
+<li>An earlier package of the version is moved aside only at the swap and
+  deleted once the new one is in place; a failed run leaves it as it
+  was, and other versions' package folders are never touched.</li>
 </ul>
 </li>
 <li><strong>Copy detection scripts and write the manifest</strong> - Copies the detection
@@ -4676,10 +4687,10 @@ network errors, corrupted state) and MSI extraction on Linux/macOS, see
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

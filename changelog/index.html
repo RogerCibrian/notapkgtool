@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3071,8 +3071,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong><code>napt upstream check</code> and <code>update</code></strong> - Find out which pinned copies
     changed upstream and take the changes. <code>check</code> reports each recipe as
     <code>unchanged</code>, <code>changed</code>, <code>missing</code>, or <code>modified-locally</code> without
-    writing anything (<code>--exit-code</code> fails the run on drift, <code>--format
-    json</code> carries the old and new pins for a PR body). <code>update</code> rewrites
+    writing anything (<code>--exit-code</code> fails the run on drift, <code>--format json</code> carries the old and new pins for a PR body). <code>update</code> rewrites
     each changed pinned copy from the upstream recipe and records its new
     commit; pass overrides or pinned copies to refresh one recipe at a
     time, so CI can open one pull request per recipe. Overrides are never
@@ -3103,6 +3102,15 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h3 id="changed">Changed</h3>
 <ul>
 <li>
+<p><strong>BREAKING: Python 3.12 or later is required</strong> - NAPT no longer installs
+    on Python 3.11. Upgrade Python, or stay on NAPT 0.12.0, the last
+    release that supports it. Security fixes for <code>soupsieve</code>, which matches
+    <code>link_selector</code> against vendor pages, are not released for Python
+    3.11.0 to 3.11.4, so NAPT could not promise a safe install across all
+    of 3.11. NAPT now requires a fixed release, so upgrading NAPT with pip
+    also replaces a vulnerable <code>soupsieve</code></p>
+</li>
+<li>
 <p><strong>Sample recipe ids follow the convention</strong> - <code>napt-chrome</code> is now
     <code>google-chrome</code>, <code>napt-git</code> is <code>git</code>, and so on in the repository's
     recipes and docs. A project that copied a sample keeps its own id;
@@ -3129,6 +3137,13 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     conditional requests. A <code>200</code> that repeats the <code>ETag</code> (or
     <code>Last-Modified</code>) NAPT sent is treated as <code>304 Not Modified</code>; the
     connection is closed before the body is read</li>
+<li>A failed <code>napt build</code> or <code>napt package</code> leaves the earlier build or
+    package of that version intact. Each now writes into a hidden staging
+    folder beside <code>builds/{id}/{version}/</code> or <code>packages/{id}/{version}/</code>
+    and swaps it in only once complete, and a rebuild blocked by a file
+    open in another program stops with a message saying so instead of
+    deleting part of the earlier build (previously the installer could
+    vanish from <code>Files/</code> while the generated script stayed behind)</li>
 </ul>
 <h2 id="0120-2026-10-05"><a href="https://github.com/RogerCibrian/notapkgtool/compare/0.11.0...0.12.0">0.12.0</a> - 2026-10-05</h2>
 <h3 id="added_1">Added</h3>
@@ -3305,8 +3320,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     malformed or names a field, and an empty <code>version_pattern</code> in any
     strategy, are validation errors; each strategy reports a missing or
     mistyped field in the same form the other sections use
-    (<code>discovery: Missing required field: repo</code>, <code>discovery.repo: Must be a
-    string</code>)</p>
+    (<code>discovery: Missing required field: repo</code>, <code>discovery.repo: Must be a string</code>)</p>
 </li>
 <li>
 <p><strong>One Graph session and one retry policy</strong> - Every Graph call, every
@@ -3359,8 +3373,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     instead of reporting them as code defaults</li>
 <li>A missing recipe, parent recipe, or recipe path is reported with one
     wording naming the role and the path</li>
-<li>A PSADT template without the install or uninstall marker made <code>napt
-    build</code> drop the recipe's commands silently; it now fails naming the
+<li>A PSADT template without the install or uninstall marker made <code>napt build</code> drop the recipe's commands silently; it now fails naming the
     missing marker</li>
 <li><code>napt build</code> sends <code>GITHUB_TOKEN</code> on the PSADT release lookups, as its
     documentation promised; the calls used to count against the shared
@@ -3649,8 +3662,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     run</li>
 <li>Fixed a hand-edited plan file whose actions lack a field or have the
     wrong shape crashing <code>napt promote apply</code> with a raw traceback; it now
-    reports the action and the field and says to re-run <code>napt promote
-    plan</code>. A plan file whose name and <code>app_id</code> disagree is rejected the
+    reports the action and the field and says to re-run <code>napt promote plan</code>. A plan file whose name and <code>app_id</code> disagree is rejected the
     same way deployment state is, and <code>--plan-file</code> naming a file that
     does not exist is an error message rather than a traceback</li>
 <li>Fixed a deployment state file that could not be written after
@@ -3953,8 +3965,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     when a single merge triggered both; and <code>publish</code> now fails fast
     with a clear error when the vendor no longer serves an approved
     installer, instead of failing minutes later at the upload hash gate</li>
-<li>Fixed <code>napt upload</code> failing with HTTP 400 (<code>The mobile app content
-    cannot be updated before the first content version is committed</code>)
+<li>Fixed <code>napt upload</code> failing with HTTP 400 (<code>The mobile app content cannot be updated before the first content version is committed</code>)
     when re-running after a crash between app creation and content
     commit. Such orphaned app records are now deleted and recreated,
     since Intune cannot resume them in place.</li>
@@ -4024,8 +4035,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     Pass <code>--force</code> to re-send metadata and content to the existing apps
     (e.g., after changing PSADT commands without a new installer release)</li>
 <li><strong>Upload provenance</strong> - <code>napt upload</code> stamps each Intune app entry's
-    notes field with <code>napt/v1 id=&lt;recipe-id&gt; entry=&lt;install|update&gt;
-    sha256=&lt;hash&gt;</code> and records the published version, hash, and Intune
+    notes field with <code>napt/v1 id=&lt;recipe-id&gt; entry=&lt;install|update&gt; sha256=&lt;hash&gt;</code> and records the published version, hash, and Intune
     app IDs in deployment state</li>
 <li><strong>Installer hash verification</strong> - <code>napt upload</code> refuses to publish a
     package whose installer hash does not match the pending release
@@ -4367,10 +4377,10 @@ command that produces and the command that consumes the directory</li>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
