@@ -737,10 +737,18 @@ intune:
 
 Minimum Windows 10/11 feature update required to install the app, enforced
 during Intune assignment.
-Format: `"Windows10_<release>"` or `"Windows11_<release>"` where release is
-the feature update name (e.g., `"Windows10_21H2"`, `"Windows10_22H2"`,
-`"Windows11_23H2"`).
-Older four-digit release names are also accepted (e.g., `"Windows10_1809"`).
+Format: `"Windows10_<release>"` or `"Windows11_<release>"`.
+Intune accepts these releases:
+
+- **Windows 10:** `1607`, `1703`, `1709`, `1803`, `1809`, `1903`, `1909`,
+  `2004`, `20H2`, `21H1`, `21H2`, `22H2`
+- **Windows 11:** `21H2`, `22H2`, `23H2`, `24H2`
+
+Intune spells some older releases differently (`2H20` for 20H2, for example).
+Always use the format above; `napt upload` translates it.
+A release that is not listed, such as one newer than your version of NAPT,
+gets a warning and is sent as written; the upload fails if Intune does not
+accept it.
 
 ### install_command
 

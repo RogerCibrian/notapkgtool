@@ -1197,3 +1197,35 @@ def test_upload_reads_scripts_named_by_the_manifest(
     payload = mocks["create_app"].call_args.args[1]
     detection = next(r for r in payload["rules"] if r["ruleType"] == "detection")
     assert base64.b64decode(detection["scriptContent"]) == b"# detection"
+
+
+@pytest.mark.parametrize(
+    ("release", "sent"),
+    [
+        ("Windows10_1607", "1607"),
+        ("Windows10_1809", "1809"),
+        ("Windows10_2004", "2004"),
+        ("Windows10_20H2", "2H20"),
+        ("Windows10_21H1", "21H1"),
+        ("Windows10_21H2", "Windows10_21H2"),
+        ("Windows11_24H2", "Windows11_24H2"),
+        pytest.param("Windows11_30H1", "Windows11_30H1", id="unknown"),
+    ],
+)
+def test_minimum_windows_release_is_sent_as_intune_spells_it(
+    tmp_path: Path, monkeypatch, fake_metadata, release, sent
+) -> None:
+    """Tests that the recipe's release reaches Intune under Intune's name for
+    it, and one NAPT does not know reaches it unchanged."""
+    monkeypatch.chdir(tmp_path)
+    make_package_dir(tmp_path, installer_sha256="a" * 64, build_types="app_only")
+
+    _, mocks = _run_upload(
+        tmp_path,
+        fake_metadata,
+        build_types="app_only",
+        config_overrides={"intune": {"minimum_supported_windows_release": release}},
+    )
+
+    payload = mocks["create_app"].call_args.args[1]
+    assert payload["minimumSupportedWindowsRelease"] == sent

@@ -21,4 +21,5 @@ to Microsoft Intune via the Graph API. Authentication comes from
 Modules:
     manager: Upload orchestration (load config, auth, upload flow).
     intunewin: .intunewin ZIP parser (reads Detection.xml encryption metadata).
+    windows_release: Names of the Windows releases Intune accepts as a minimum.
 """

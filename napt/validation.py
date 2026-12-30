@@ -39,8 +39,9 @@ Validation Checks:
   is checked against its schema: field types, allowed values, integer
   bounds, and a warning for each unknown key naming the closest known one
 - A section present but left empty is an error
-- intune.minimum_supported_windows_release matches the Windows10_21H2 or
-  Windows11_23H2 form
+- intune.minimum_supported_windows_release has the Windows10_21H2 or
+  Windows11_23H2 form, with a warning for a release Intune is not known to
+  accept
 - psadt.app_vars only contains user-settable keys
 - psadt.brand_pack.mappings entries each name a source and a target
 - deployment ring names and groups are present and unique
@@ -72,6 +73,7 @@ from napt.discovery.url_download import (
 from napt.exceptions import ConfigError
 from napt.logging import get_global_logger
 from napt.paths import is_safe_path_component
+from napt.upload.windows_release import INTUNE_RELEASE_NAMES, recipe_names_for
 
 
 class _Field(NamedTuple):
@@ -574,6 +576,46 @@ def _validate_psadt_section(
         _validate_brand_pack(brand_pack, errors, warnings)
 
 
+def _validate_windows_release(
+    release: Any,
+    errors: list[str],
+    warnings: list[str],
+) -> None:
+    """Validates intune.minimum_supported_windows_release.
+
+    A release Intune is not known to accept is a warning, not an error, so a
+    new Windows release does not need a new NAPT first.
+
+    Args:
+        release: The field's value, or None when it is not set. YAML reads an
+            unquoted ``1607`` as an int; its type error is reported with the
+            rest of the section, and this adds what to write instead.
+        errors: List to append errors to.
+        warnings: List to append warnings to.
+
+    """
+    if not isinstance(release, (str, int)) or release in INTUNE_RELEASE_NAMES:
+        return
+    field = "intune.minimum_supported_windows_release"
+
+    if meant := recipe_names_for(str(release)):
+        names = " or ".join(f"'{name}'" for name in meant)
+        errors.append(f"{field}: Invalid value {release!r}. Use {names}")
+    elif isinstance(release, str):
+        # [0-9], since \d also matches the digits of other scripts.
+        if re.fullmatch(r"Windows(?:10|11)_(?:[0-9]{4}|[0-9]{2}H[12])", release):
+            warnings.append(
+                f"{field}: '{release}' is not a release NAPT knows Intune to "
+                "accept, so 'napt upload' may fail. Known releases: "
+                f"{', '.join(INTUNE_RELEASE_NAMES)}"
+            )
+        else:
+            errors.append(
+                f"{field}: Invalid format {release!a}. "
+                "Expected format: 'Windows10_21H2' or 'Windows11_23H2'"
+            )
+
+
 def _validate_intune_section(
     config: dict,
     errors: list[str],
@@ -596,16 +638,9 @@ def _validate_intune_section(
 
     _validate_section(intune, _INTUNE_FIELDS, "intune", errors, warnings)
 
-    # Validate minimum_supported_windows_release format (e.g. "Windows10_21H2")
-    release = intune.get("minimum_supported_windows_release")
-    if isinstance(release, str) and not re.fullmatch(
-        r"Windows(?:10|11)_(?:\d{4}|\d{2}H[12])", release
-    ):
-        errors.append(
-            "intune.minimum_supported_windows_release: Invalid format "
-            f"{release!r}. "
-            "Expected format: 'Windows10_21H2' or 'Windows11_23H2'"
-        )
+    _validate_windows_release(
+        intune.get("minimum_supported_windows_release"), errors, warnings
+    )
 
     detection = intune.get("detection")
     if isinstance(detection, dict):
