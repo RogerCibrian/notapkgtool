@@ -35,8 +35,10 @@ Verification:
     ties one package to one upload.
 
 Filing:
-    The package folder for the version being packaged is cleared and
-    rebuilt, so it holds exactly what this run produced. Other versions'
+    The package for a version is built in a staging folder beside
+    ``packages/{app_id}/{version}/`` and swapped in once complete, so that
+    folder holds exactly what one run produced and never a part of it; a
+    failed run leaves the earlier package as it was. Other versions'
     package folders are never touched.
 """
 
@@ -53,7 +55,7 @@ from typing import Any
 from napt.build.manifest import MANIFEST_NAME, read_build_manifest
 from napt.download.download import make_session, sha256_file
 from napt.exceptions import ConfigError, NetworkError, PackagingError
-from napt.files import write_bytes_atomic, write_text_atomic
+from napt.files import replace_directory, write_bytes_atomic, write_text_atomic
 from napt.github import (
     download,
     env_token,
@@ -346,9 +348,11 @@ def create_intunewin(
     Uses Microsoft's IntuneWinAppUtil.exe tool to package the PSADT build
     into a .intunewin file for Intune deployment.
 
-    The output directory is versioned: packages/{app_id}/{version}/. That
-    folder is cleared and rebuilt so it holds exactly what this run
-    produced; other versions' package folders are never touched.
+    The output directory is versioned: packages/{app_id}/{version}/. The
+    package is built in a staging folder beside it and swapped in once
+    complete, so that folder holds exactly what this run produced and a
+    failed run leaves the earlier package as it was; other versions'
+    package folders are never touched.
     Detection and requirements scripts are copied into the output directory
     so that 'napt upload' is self-contained and does not need the builds
     directory.
@@ -376,7 +380,9 @@ def create_intunewin(
             manifest is missing or unusable.
         PackagingError: If the build's installer does not match its
             manifest or the recorded release, a script the manifest names
-            is missing, packaging fails, or build_dir is missing.
+            is missing, packaging fails, the staging folder cannot be
+            created, the earlier package cannot be moved aside, or
+            build_dir is missing.
         NetworkError: If IntuneWinAppUtil.exe download fails.
 
     Example:
@@ -434,38 +440,37 @@ def create_intunewin(
     tool_path = _get_intunewin_tool(cache_dir / "intunewin", tool_release)
 
     # Versioned output directory: packages/{app_id}/{version}/. This run
-    # replaces it wholesale; other versions' folders are never touched.
+    # fills a staging folder beside it and swaps it in once complete; other
+    # versions' folders are never touched.
     packages_root = output_dir.resolve() if output_dir else Path("packages").resolve()
     version_output_dir = packages_root / app_id / version
-    if version_output_dir.exists():
-        logger.info("PACKAGE", f"Replacing the earlier package of {version}")
-        shutil.rmtree(version_output_dir)
-    version_output_dir.mkdir(parents=True)
+    had_earlier_package = version_output_dir.exists()
+    with replace_directory(version_output_dir) as staging:
+        logger.step(3, 5, "Creating .intunewin package...")
+        staged_package = _execute_packaging(
+            tool_path,
+            packagefiles_dir,
+            "Invoke-AppDeployToolkit.exe",
+            staging,
+        )
 
-    # Create .intunewin package
-    logger.step(3, 5, "Creating .intunewin package...")
-    package_path = _execute_packaging(
-        tool_path,
-        packagefiles_dir,
-        "Invoke-AppDeployToolkit.exe",
-        version_output_dir,
-    )
-
-    # Copy the scripts the manifest names into the package folder so napt
-    # upload is self-contained, then write the manifest with the package
-    # named in it, for upload to verify what it sends.
-    logger.step(4, 5, "Copying detection scripts...")
-    _copy_named_script(build_dir, manifest["detection_script_path"], version_output_dir)
-    requirements_name = manifest.get("requirements_script_path")
-    if isinstance(requirements_name, str) and requirements_name:
-        _copy_named_script(build_dir, requirements_name, version_output_dir)
-    manifest["intunewin_filename"] = package_path.name
-    manifest["intunewin_sha256"] = sha256_file(package_path)
-    write_text_atomic(
-        version_output_dir / MANIFEST_NAME,
-        json.dumps(manifest, indent=2) + "\n",
-    )
-    logger.verbose("PACKAGE", f"Wrote: {MANIFEST_NAME}")
+        # Copy the scripts the manifest names into the package folder so napt
+        # upload is self-contained, then write the manifest with the package
+        # named in it, for upload to verify what it sends.
+        logger.step(4, 5, "Copying detection scripts...")
+        _copy_named_script(build_dir, manifest["detection_script_path"], staging)
+        requirements_name = manifest.get("requirements_script_path")
+        if isinstance(requirements_name, str) and requirements_name:
+            _copy_named_script(build_dir, requirements_name, staging)
+        manifest["intunewin_filename"] = staged_package.name
+        manifest["intunewin_sha256"] = sha256_file(staged_package)
+        write_text_atomic(
+            staging / MANIFEST_NAME, json.dumps(manifest, indent=2) + "\n"
+        )
+        logger.verbose("PACKAGE", f"Wrote: {MANIFEST_NAME}")
+    if had_earlier_package:
+        logger.info("PACKAGE", f"Replaced the earlier package of {version}")
+    package_path = version_output_dir / staged_package.name
 
     logger.step(5, 5, "Package complete")
     logger.verbose("PACKAGE", f"[OK] Package created: {package_path}")

@@ -8,6 +8,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shutil
 import time
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -1057,6 +1058,21 @@ def test_upload_single_package_without_state_is_used(
     """Tests that with no recorded release the only package is unambiguous."""
     monkeypatch.chdir(tmp_path)
     make_package_dir(tmp_path, version="3.0.0", installer_sha256="a" * 64)
+
+    result, _ = _run_upload(tmp_path, fake_metadata)
+
+    assert result.version == "3.0.0"
+
+
+def test_upload_ignores_a_staging_package_folder(
+    tmp_path: Path, monkeypatch, fake_metadata
+) -> None:
+    """Tests that a hidden folder a killed 'napt package' left behind, manifest
+    and all, is never counted as a package."""
+    monkeypatch.chdir(tmp_path)
+    good = make_package_dir(tmp_path, version="3.0.0", installer_sha256="a" * 64)
+    leftover = good.parent / ".3.0.0-deadbeef"
+    shutil.copytree(good, leftover)
 
     result, _ = _run_upload(tmp_path, fake_metadata)
 

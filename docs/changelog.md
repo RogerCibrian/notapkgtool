@@ -64,6 +64,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     conditional requests. A `200` that repeats the `ETag` (or
     `Last-Modified`) NAPT sent is treated as `304 Not Modified`; the
     connection is closed before the body is read
+- A failed `napt build` or `napt package` leaves the earlier build or
+    package of that version intact. Each now writes into a hidden staging
+    folder beside `builds/{id}/{version}/` or `packages/{id}/{version}/`
+    and swaps it in only once complete, and a rebuild blocked by a file
+    open in another program stops with a message saying so instead of
+    deleting part of the earlier build (previously the installer could
+    vanish from `Files/` while the generated script stayed behind)
 
 ## [0.12.0] - 2026-10-05
 

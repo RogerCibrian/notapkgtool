@@ -14,18 +14,22 @@
 
 """The build folder and what goes into it.
 
-Creates ``builds/<id>/<version>/packagefiles/``, copies the PSADT template
-and the installer into it, applies the brand pack, and writes generated
-files with a failure reported by path.
+Stages ``builds/<id>/<version>/packagefiles/`` beside its final name and
+swaps it in once the build is complete, copies the PSADT template and the
+installer into it, applies the brand pack, and writes generated files with
+a failure reported by path.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 import shutil
 from typing import Any
 
 from napt.exceptions import ConfigError, PackagingError
+from napt.files import replace_directory
 from napt.logging import get_global_logger
 from napt.paths import is_safe_path_component
 
@@ -48,29 +52,37 @@ def write_build_file(path: Path, text: str, encoding: str) -> None:
         raise PackagingError(f"Cannot write {path}: {err}") from err
 
 
-def create_build_directory(base_dir: Path, app_id: str, version: str) -> Path:
-    """Creates the build directory structure.
+@contextmanager
+def build_version_directory(
+    base_dir: Path, app_id: str, version: str
+) -> Iterator[Path]:
+    """Stages ``{base_dir}/{app_id}/{version}/`` and swaps it in on success.
 
-    Creates ``{base_dir}/{app_id}/{version}/packagefiles/``, replacing an
-    existing build of that version. The packagefiles/ subdirectory holds
-    the PSADT files that are packaged into the .intunewin file; detection
-    scripts are saved as its siblings so they stay out of the package.
+    Yields the ``packagefiles/`` folder of a staging directory beside the
+    version directory. The PSADT files packaged into the .intunewin go
+    there; detection scripts and the manifest are written as its siblings
+    so they stay out of the package. When the block finishes, an earlier
+    build of the version is moved aside, the staged one takes its name,
+    and the earlier one is deleted, so the version directory never holds
+    a half-written or half-deleted build. An error in the block, or an
+    earlier build that cannot be moved aside, leaves the earlier build as
+    it was and removes the staged one.
 
     Args:
         base_dir: Base builds directory.
         app_id: Application ID.
         version: Application version.
 
-    Returns:
-        Path to the packagefiles subdirectory where PSADT files will be copied
-            (build_dir/packagefiles/).
+    Yields:
+        The staging ``packagefiles/`` directory to build into.
 
     Raises:
-        PackagingError: If the version cannot be used as a folder name, or
-            the directory cannot be created.
+        PackagingError: If the version cannot be used as a folder name, the
+            staging directory cannot be created, or the earlier build cannot
+            be moved aside because a file under it is in use.
     """
     logger = get_global_logger()
-    # An existing build directory is deleted below, so whatever names it must
+    # The earlier build is deleted at the end, so whatever names it must
     # never be allowed to point that delete somewhere else.
     if not is_safe_path_component(version):
         raise PackagingError(
@@ -78,20 +90,15 @@ def create_build_directory(base_dir: Path, app_id: str, version: str) -> Path:
             "Versions may contain only letters, digits, '.', '-', '_', and '+'."
         )
     version_dir = base_dir / app_id / version
-    packagefiles_dir = version_dir / "packagefiles"
-
-    try:
-        if version_dir.exists():
-            logger.info("BUILD", f"Replacing the earlier build of {version}")
-            shutil.rmtree(version_dir)
-        packagefiles_dir.mkdir(parents=True, exist_ok=True)
-    except OSError as err:
-        raise PackagingError(
-            f"Cannot create build directory {packagefiles_dir}: {err}"
-        ) from err
-
-    logger.verbose("BUILD", f"Created build directory: {packagefiles_dir}")
-    return packagefiles_dir
+    had_earlier_build = version_dir.exists()
+    with replace_directory(version_dir) as staging:
+        packagefiles_dir = staging / "packagefiles"
+        packagefiles_dir.mkdir()
+        logger.verbose("BUILD", f"Staging the build in: {staging}")
+        yield packagefiles_dir
+    if had_earlier_build:
+        logger.info("BUILD", f"Replaced the earlier build of {version}")
+    logger.verbose("BUILD", f"Build directory: {version_dir / 'packagefiles'}")
 
 
 def copy_psadt_template(psadt_cache_dir: Path, build_dir: Path) -> None:

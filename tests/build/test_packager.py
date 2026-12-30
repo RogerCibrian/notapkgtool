@@ -613,6 +613,61 @@ class TestCreateIntunewin:
             "test-app-Detection.ps1",
         ]
 
+    def test_no_staging_folder_is_left_beside_the_package(self, tmp_path):
+        """Tests that the app's packages folder holds only version folders."""
+        build_dir = _make_build_dir(tmp_path, version="1.0.0")
+        packages_dir = tmp_path / "packages"
+
+        create_intunewin(build_dir, tmp_path / "cache", output_dir=packages_dir)
+
+        assert [p.name for p in (packages_dir / "test-app").iterdir()] == ["1.0.0"]
+
+    def test_failed_packaging_leaves_the_earlier_package_intact(self, tmp_path):
+        """Tests that a tool failure keeps the earlier package of the same
+        version whole and leaves no staging folder behind."""
+        build_dir = _make_build_dir(tmp_path, version="1.0.0")
+        packages_dir = tmp_path / "packages"
+        existing_dir = packages_dir / "test-app" / "1.0.0"
+        existing_dir.mkdir(parents=True)
+        (existing_dir / "Invoke-AppDeployToolkit.intunewin").write_bytes(b"old")
+        self.execute.side_effect = PackagingError("IntuneWinAppUtil.exe failed")
+
+        with pytest.raises(PackagingError, match="IntuneWinAppUtil.exe failed"):
+            create_intunewin(build_dir, tmp_path / "cache", output_dir=packages_dir)
+
+        assert (existing_dir / "Invoke-AppDeployToolkit.intunewin").read_bytes() == (
+            b"old"
+        )
+        assert [p.name for p in (packages_dir / "test-app").iterdir()] == ["1.0.0"]
+
+    def test_earlier_package_that_cannot_be_moved_aside_is_reported(self, tmp_path):
+        """Tests that an earlier package with a file in use is a PackagingError
+        carrying the remedy, and the earlier package is left whole."""
+        build_dir = _make_build_dir(tmp_path, version="1.0.0")
+        packages_dir = tmp_path / "packages"
+        existing_dir = packages_dir / "test-app" / "1.0.0"
+        existing_dir.mkdir(parents=True)
+        (existing_dir / "Invoke-AppDeployToolkit.intunewin").write_bytes(b"old")
+        real_replace = Path.replace
+
+        def refusing_replace(self, new):
+            if self == existing_dir.resolve():
+                raise PermissionError(13, "Access is denied", str(existing_dir))
+            return real_replace(self, new)
+
+        with (
+            patch(
+                "napt.files.Path.replace", autospec=True, side_effect=refusing_replace
+            ),
+            pytest.raises(PackagingError, match="Cannot write .*close it and run"),
+        ):
+            create_intunewin(build_dir, tmp_path / "cache", output_dir=packages_dir)
+
+        assert (existing_dir / "Invoke-AppDeployToolkit.intunewin").read_bytes() == (
+            b"old"
+        )
+        assert [p.name for p in (packages_dir / "test-app").iterdir()] == ["1.0.0"]
+
     def test_failed_packaging_leaves_other_versions_intact(self, tmp_path):
         """Tests that a run that fails before producing a package has not
         removed anything the app had."""

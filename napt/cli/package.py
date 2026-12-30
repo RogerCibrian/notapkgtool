@@ -32,11 +32,11 @@ from napt.exceptions import ConfigError
 
 def _completed_builds(app_build_dir: Path) -> list[Path]:
     """Lists the version folders under an app's builds that hold a build."""
-    return sorted(
-        d
-        for d in app_build_dir.iterdir()
-        if d.is_dir() and (d / "packagefiles").is_dir()
-    )
+    from napt.files import version_directories
+
+    return [
+        d for d in version_directories(app_build_dir) if (d / "packagefiles").is_dir()
+    ]
 
 
 def _resolve_build(

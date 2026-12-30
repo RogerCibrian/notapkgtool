@@ -306,6 +306,18 @@ class TestResolveBuild:
         assert build_dir == version_dir
         assert expected is None
 
+    def test_staging_folder_is_not_a_build(self, tmp_path, config):
+        """Tests that a hidden staging folder a killed build left behind is
+        never offered as a version."""
+        version_dir = _build(tmp_path / "builds", "1.0.0")
+        (tmp_path / "builds" / "test-app" / ".2.0.0-deadbeef" / "packagefiles").mkdir(
+            parents=True
+        )
+
+        build_dir, _ = _resolve_build(config)
+
+        assert build_dir == version_dir
+
     def test_several_builds_without_state_need_a_version(self, tmp_path, config):
         """Tests that several builds and no recorded release is an error
         naming the versions, never a guess by modification time."""

@@ -84,7 +84,16 @@ recipes whose pattern (or `api_json` value) keeps a prefix.
    cached.
    The GitHub API calls send `GITHUB_TOKEN` from the environment when it is
    set, since unauthenticated calls share a limit of 60 per hour per address.
-5. **Create build directory** - Creates `builds/{app_id}/{version}/`.
+5. **Create build directory** - Builds into a hidden staging folder beside
+   `builds/{app_id}/{version}/` and swaps it in once every file is written.
+   An earlier build of the version is moved aside only then and deleted
+   once the new one is in place, so the version folder never holds a
+   half-written or half-deleted build.
+   A failed build, or an earlier build that cannot be moved aside because
+   a file under it is open in another program, leaves the earlier build as
+   it was.
+   If NAPT is killed in the middle of the swap, the next build of that
+   version puts the earlier one back before staging the new one.
 6. **Copy PSADT template** - Copies the cached template into `packagefiles/`
    unchanged (see [Directory structure](#directory-structure)).
 7. **Generate deployment script** - Generates `Invoke-AppDeployToolkit.ps1`
@@ -318,13 +327,15 @@ To replace or pin an icon, see
    (default: `"latest"`).
    The tool is cached under `cache/intunewin/{version}/` (under
    `directories.cache`), so each pinned release is stored independently.
-4. **Create package** - Replaces `packages/{app_id}/{version}/` and runs
-   `IntuneWinAppUtil.exe` into it:
+4. **Create package** - Runs `IntuneWinAppUtil.exe` into a hidden staging
+   folder beside `packages/{app_id}/{version}/`, which takes that name once
+   the package, scripts, and manifest are all written:
     - Input: the build's `packagefiles/` subdirectory (PSADT structure)
     - Output: `Invoke-AppDeployToolkit.intunewin` in
       `packages/{app_id}/{version}/`
-    - Other versions' package folders are never touched, and a failed run
-      leaves them as they were.
+    - An earlier package of the version is moved aside only at the swap and
+      deleted once the new one is in place; a failed run leaves it as it
+      was, and other versions' package folders are never touched.
 5. **Copy detection scripts and write the manifest** - Copies the detection
    and requirements scripts named in `build-manifest.json` from the build
    version directory into `packages/{app_id}/{version}/`, then writes the
