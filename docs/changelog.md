@@ -40,6 +40,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING: Python 3.12 or later is required** - NAPT no longer installs
+    on Python 3.11. Upgrade Python, or stay on NAPT 0.12.0, the last
+    release that supports it. Security fixes for `soupsieve`, which matches
+    `link_selector` against vendor pages, are not released for Python
+    3.11.0 to 3.11.4, so NAPT could not promise a safe install across all
+    of 3.11. NAPT now requires a fixed release, so upgrading NAPT with pip
+    also replaces a vulnerable `soupsieve`
+
 - **Sample recipe ids follow the convention** - `napt-chrome` is now
     `google-chrome`, `napt-git` is `git`, and so on in the repository's
     recipes and docs. A project that copied a sample keeps its own id;

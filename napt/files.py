@@ -164,14 +164,15 @@ def _remove_tree(folder: Path) -> None:
         folder: The directory to delete.
     """
 
-    def retry_writable(function: Callable[..., Any], path: str, _: Any) -> None:
+    def retry_writable(
+        function: Callable[..., Any], path: str, _: BaseException
+    ) -> None:
         if function in (os.unlink, os.rmdir):
             with suppress(OSError):
                 os.chmod(path, os.stat(path).st_mode | stat.S_IWRITE)
                 function(path)
 
-    # onerror rather than its replacement onexc, which needs Python 3.12.
-    shutil.rmtree(folder, onerror=retry_writable)
+    shutil.rmtree(folder, onexc=retry_writable)
     if folder.exists():
         _warn_not_removed(folder, "a file in it may be open in another program")
 
