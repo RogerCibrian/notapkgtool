@@ -19,7 +19,7 @@ Don't write framing like "third-party extension API," "implementing custom strat
 
 ## Development Environment
 
-- **Python:** 3.13.5
+- **Python:** the latest 3.12 patch release, installed with `uv python install 3.12` (`.python-version` names the minor version)
 - **Virtual environment:** `.venv/`
 - **Shell:** PowerShell 7
 
@@ -70,7 +70,7 @@ Use **pyright** for static type checking. Configuration is in `pyproject.toml` u
 
 Fix new errors before committing. Don't add `# type: ignore` to silence pyright unless the underlying error is genuinely unfixable (e.g., an upstream library bug); if used, leave a brief comment naming why.
 
-**`pythonVersion = "3.12"` is intentional.** Pyright type-checks against the *lowest* supported Python version (matches `requires-python = ">=3.12"`), not the dev-machine version. This catches bugs that would only surface on 3.12 but pass silently on 3.13+. Don't bump it without also bumping `requires-python`.
+**`pythonVersion = "3.12"` is intentional.** Pyright type-checks against the *lowest* supported Python version (matches `requires-python = ">=3.12"`), whatever version the developer runs. This catches bugs that would only surface on 3.12 but pass silently on 3.13+. Don't bump it without also bumping `requires-python`.
 
 **`pythonPlatform` is intentionally unset.** NAPT is declared `Operating System :: OS Independent`, so each developer's pyright run uses their own platform's stubs. If we ever discover unguarded platform-specific imports, switch to `pythonPlatform = "All"` to force `if sys.platform` guards.
 
