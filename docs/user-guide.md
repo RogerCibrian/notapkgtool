@@ -559,6 +559,10 @@ Without it the tenant is listed as `(name unknown)`; sign-in itself is
 unaffected.
 `napt auth status` exits 1 when no credential is available or a required
 permission is missing, and names the missing permission.
+If NAPT cannot read the token of a service principal or an interactive
+session, it lists the permissions as `(unknown)` with a warning and exits 0.
+An Azure CLI session with an unreadable token is refused instead, because NAPT
+cannot tell whether it belongs to a service principal or a person.
 `napt auth logout` signs out of the active tenant (`--all` for every tenant);
 the IDs stay remembered.
 

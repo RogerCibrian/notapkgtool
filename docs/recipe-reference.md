@@ -676,7 +676,7 @@ intune:
   device_restart_behavior: "basedOnReturnCode"        # Optional: allow, suppress, force, basedOnReturnCode
   max_run_time_minutes: 60                           # Optional: max installer runtime
   enforce_signature_check: false                     # Optional: require script signing
-  run_as_32_bit: false                               # Optional: run in 32-bit context
+  run_as_32_bit: false                               # Optional: run detection/requirements scripts in 32-bit PowerShell
   description: "App description for Intune portal"  # Optional: app description
   publisher: "Vendor Name"                           # Optional: publisher name override
   privacy_url: "https://vendor.com/privacy"          # Optional: privacy information URL
@@ -853,9 +853,10 @@ policy.
 **Required:** No
 **Default:** `false`
 
-When `true`, runs the installer and detection/requirements scripts in a
-32-bit PowerShell context.
-Required for 32-bit installers that cannot run in a 64-bit host process.
+When `true`, Intune runs the detection and requirements scripts in a 32-bit
+PowerShell process.
+The installer is not affected: Intune has no such setting for a Win32 app's
+install command.
 
 ### description
 

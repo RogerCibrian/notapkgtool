@@ -116,14 +116,14 @@ _RETURN_CODES = [
 # allowedArchitectures only.
 #
 # Defaults reflect Windows binary compatibility, not just installer architecture:
-#   x86  → x86,x64,ARM64  (WOW64 is universal; all Windows runs x86 binaries)
-#   x64  → x64,ARM64      (ARM64 Windows 11 supports x64 emulation natively)
-#   arm64 → ARM64          (native ARM64 binary; not compatible with x64 devices)
+#   x86  → x86,x64,arm64  (WOW64 is universal; all Windows runs x86 binaries)
+#   x64  → x64,arm64      (ARM64 Windows 11 supports x64 emulation natively)
+#   arm64 → arm64          (native ARM64 binary; not compatible with x64 devices)
 #   any  → null           (no restriction; applicableArchitectures becomes "none")
 _ARCH_MAP: dict[str, str | None] = {
-    "x86": "x86,x64,ARM64",
-    "x64": "x64,ARM64",
-    "arm64": "ARM64",
+    "x86": "x86,x64,arm64",
+    "x64": "x64,arm64",
+    "arm64": "arm64",
     "any": None,
 }
 
@@ -495,7 +495,6 @@ def _build_app_metadata(
         "isFeatured": is_featured,
         "allowAvailableUninstall": allow_available_uninstall,
         "roleScopeTagIds": [],
-        "runAs32Bit": run_as_32_bit,
         "fileName": package_path.name,
         "minimumSupportedWindowsRelease": minimum_windows_release,
         "installExperience": {

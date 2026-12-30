@@ -46,6 +46,7 @@ from urllib.parse import quote
 
 from napt.exceptions import ConfigError, NetworkError
 from napt.graph.client import (
+    DIRECTORY_BASE,
     GRAPH_BASE,
     RetryPolicy,
     auth_headers,
@@ -151,7 +152,7 @@ def resolve_group_id(access_token: str, group: str) -> str:
     # or a name with "&" or "#" ends the filter early.
     escaped = quote(group.replace("'", "''"), safe="'")
     url = (
-        f"{GRAPH_BASE}/groups"
+        f"{DIRECTORY_BASE}/groups"
         f"?$filter=displayName eq '{escaped}'&$select=id,displayName"
     )
     body = graph_request(

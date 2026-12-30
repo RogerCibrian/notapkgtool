@@ -55,6 +55,24 @@ class TestCmdAuth:
         out = capsys.readouterr().out
         assert "Missing required permissions: DeviceManagementApps" in out
 
+    def test_unreadable_permissions_are_not_reported_as_missing(self, capsys):
+        """Tests that login and status say the permissions are unknown, and
+        succeed, when the token cannot be read."""
+        status = AuthStatus(method="service principal", permissions=None)
+
+        with patch("napt.auth.credentials.login", return_value=status):
+            args = _args(client_id=None, tenant_id=None, no_broker=False)
+            assert cmd_auth_login(args) == 0
+        login_out = capsys.readouterr().out
+        with patch("napt.auth.credentials.get_status", return_value=status):
+            assert cmd_auth_status(_args()) == 0
+        status_out = capsys.readouterr().out
+
+        for out in (login_out, status_out):
+            assert "Permissions: (unknown)" in out
+            assert "[WARNING] NAPT could not read the permissions" in out
+            assert "Missing required permissions" not in out
+
     def test_login_auth_error_returns_one(self, capsys):
         """Tests that AuthError from login is reported and returns 1."""
         with patch(

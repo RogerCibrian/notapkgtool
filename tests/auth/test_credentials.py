@@ -439,12 +439,27 @@ def test_get_access_token_reports_malformed_auth_config(user_dir, chain_fails) -
         get_access_token()
 
 
-def test_status_handles_opaque_token() -> None:
-    """Tests that an undecodable token still yields a status object."""
-    status = credentials._status_from_token("not-a-jwt", "service principal")
+@pytest.mark.parametrize(
+    "token",
+    [
+        pytest.param("not-a-jwt", id="opaque"),
+        pytest.param("eyJhbGciOiJSU0EifQ.a2V5.aXY.Y2lwaGVy.dGFn", id="encrypted"),
+    ],
+)
+def test_status_does_not_guess_at_an_unreadable_token(token) -> None:
+    """Tests that a token NAPT cannot decode has unknown permissions, rather
+    than being reported as missing every required one."""
+    status = credentials._status_from_token(token, "service principal")
     assert status.account is None
+    assert status.permissions is None
+    assert status.missing == []
+
+
+def test_status_reports_a_readable_token_without_permissions() -> None:
+    """Tests that a decoded token that carries no permissions is missing them."""
+    status = credentials._status_from_token(_jwt({"appid": "cid"}), "azure cli")
     assert status.permissions == []
-    assert set(status.missing) == set(credentials.REQUIRED_PERMISSIONS)
+    assert status.missing == list(credentials.REQUIRED_PERMISSIONS)
 
 
 def test_login_canceled_in_broker_explains_hidden_error(user_dir) -> None:
@@ -493,7 +508,7 @@ def test_login_stores_tenant_domain_and_name(user_dir) -> None:
         patch("napt.auth.credentials._broker_available", return_value=False),
         requests_mock.Mocker() as m,
     ):
-        m.get("https://graph.microsoft.com/beta/organization", json=org)
+        m.get("https://graph.microsoft.com/v1.0/organization", json=org)
         login(client_id="cid", tenant_id="tid")
 
     saved = _active_config()
@@ -514,7 +529,7 @@ def test_tenant_lookup_goes_through_the_graph_client(user_dir) -> None:
         requests_mock.Mocker() as m,
     ):
         m.get(
-            "https://graph.microsoft.com/beta/organization",
+            "https://graph.microsoft.com/v1.0/organization",
             json={
                 "value": [
                     {
@@ -542,7 +557,7 @@ def test_login_without_user_read_leaves_label_empty(user_dir) -> None:
         patch("napt.auth.credentials._broker_available", return_value=False),
         requests_mock.Mocker() as m,
     ):
-        m.get("https://graph.microsoft.com/beta/organization", status_code=403)
+        m.get("https://graph.microsoft.com/v1.0/organization", status_code=403)
         status = login(client_id="cid", tenant_id="tid")
 
     assert status.account == "a@msp.com"
@@ -654,6 +669,21 @@ def test_azure_cli_token_refuses_user_session() -> None:
         with pytest.raises(AuthError, match="signed in as a user") as exc:
             credentials._azure_cli_token()
     assert "napt auth login" in str(exc.value)
+
+
+def test_azure_cli_token_does_not_guess_at_an_unreadable_token() -> None:
+    """Tests that an az session whose token cannot be decoded is refused for
+    that reason, rather than reported as a person's sign-in."""
+    with patch(
+        "napt.auth.credentials.AzureCliCredential", return_value=_cli_cred("opaque")
+    ):
+        with pytest.raises(AuthError, match="could not read its token") as exc:
+            credentials._azure_cli_token()
+    message = str(exc.value)
+    assert "signed in as a user" not in message
+    assert "AZURE_CLIENT_ID" in message
+    assert "napt auth login" in message
+    assert "opaque" not in message
 
 
 # ---------------------------------------------------------------------------

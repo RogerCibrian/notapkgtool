@@ -397,7 +397,7 @@ def test_delete_mobile_app_tolerates_404() -> None:
 # --- resolve_group_id / assignments ---
 
 GROUP_ID = "12345678-abcd-4bed-b834-2a9ef5879619"
-_GROUPS_URL = f"{GRAPH_BASE}/groups"
+_GROUPS_URL = "https://graph.microsoft.com/v1.0/groups"
 _ASSIGNMENTS_URL = f"{_APP_URL}/assignments"
 _ASSIGN_URL = f"{_APP_URL}/assign"
 
