@@ -47,6 +47,13 @@ def _print_auth_status(status: AuthStatus) -> None:
     print(f"Client ID:   {status.client_id or '(unknown)'}")
     if status.expires_at is not None:
         print(f"Expires:     {status.expires_at.isoformat(timespec='seconds')}")
+    if status.permissions is None:
+        print("Permissions: (unknown)")
+        print()
+        print("[WARNING] NAPT could not read the permissions from this token, so it")
+        print("          cannot tell whether a required one is missing. A command that")
+        print("          lacks a permission fails with HTTP 403 and names the call.")
+        return
     print(f"Permissions: {', '.join(status.permissions) or '(none)'}")
     if status.missing:
         print()
@@ -154,7 +161,8 @@ def cmd_auth_status(args: argparse.Namespace) -> int:
         args: Parsed command-line arguments containing debug flags.
 
     Returns:
-        Exit code (0 when a credential is available, 1 otherwise).
+        Exit code (1 when no credential is available or a required
+            permission is known to be missing, 0 otherwise).
 
     Note:
         Failures raise NAPT errors for
@@ -379,7 +387,8 @@ def register(subparsers: argparse._SubParsersAction) -> None:
             "Show the credential NAPT would use right now (the same resolution\n"
             "'napt upload' performs), the account and tenant it belongs to, and\n"
             "the Graph permissions it carries. Exits 1 when no credential is\n"
-            "available or a required permission is missing."
+            "available or a required permission is missing. Exits 0 with a\n"
+            "warning when the token's permissions cannot be read."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

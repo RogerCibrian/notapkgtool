@@ -202,7 +202,7 @@ apiVersion: napt/v1
 #   # Require code signing on detection/requirements scripts
 #   enforce_signature_check: false
 #
-#   # Run installer and scripts in 32-bit PowerShell context
+#   # Run detection and requirements scripts in 32-bit PowerShell
 #   run_as_32_bit: false
 #
 #   # Detection defaults (override per-recipe in intune.detection)

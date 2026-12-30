@@ -679,7 +679,7 @@ intune:
   # Require scripts to be code-signed before Intune runs them
   enforce_signature_check: true
 
-  # Run installer and scripts in a 32-bit PowerShell context
+  # Run detection and requirements scripts in 32-bit PowerShell
   run_as_32_bit: true
 ```
 

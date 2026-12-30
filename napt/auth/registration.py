@@ -70,7 +70,12 @@ from napt.auth.spec import (
     SPEC_VERSION,
 )
 from napt.exceptions import AuthError, ConfigError, NetworkError
-from napt.graph.client import GRAPH_BASE, auth_headers, graph_request, json_headers
+from napt.graph.client import (
+    DIRECTORY_BASE,
+    auth_headers,
+    graph_request,
+    json_headers,
+)
 from napt.logging import get_global_logger
 from napt.version import get_version
 
@@ -106,6 +111,14 @@ _HINT_BOOTSTRAP_FAILED = (
     "needs an account holding at least the Application Administrator\n"
     "role. If your tenant blocks that app, use\n"
     "'napt auth setup --print-only' and complete the steps in the portal.\n"
+)
+
+_HINT_PERMISSION_LOOKUP_FAILED = (
+    "Could not look up the permissions NAPT needs in Microsoft Graph, so\n"
+    "nothing was changed.\n\n"
+    "The problem is with the lookup, not with your account or the app registration.\n"
+    "Update NAPT and try again, or use 'napt auth setup --print-only' and\n"
+    "complete the steps in the portal.\n"
 )
 
 
@@ -279,13 +292,13 @@ def _bootstrap_token(tenant_id: str) -> str:
 
 
 def _get(token: str, path: str, context: str) -> dict:
-    return graph_request("GET", f"{GRAPH_BASE}{path}", context, auth_headers(token))
+    return graph_request("GET", f"{DIRECTORY_BASE}{path}", context, auth_headers(token))
 
 
 def _post(token: str, path: str, body: dict, context: str) -> dict:
     return graph_request(
         "POST",
-        f"{GRAPH_BASE}{path}",
+        f"{DIRECTORY_BASE}{path}",
         context,
         json_headers(token),
         json=body,
@@ -294,7 +307,9 @@ def _post(token: str, path: str, body: dict, context: str) -> dict:
 
 
 def _patch(token: str, path: str, body: dict, context: str) -> None:
-    graph_request("PATCH", f"{GRAPH_BASE}{path}", context, json_headers(token), body)
+    graph_request(
+        "PATCH", f"{DIRECTORY_BASE}{path}", context, json_headers(token), body
+    )
 
 
 def _post_after_replication(token: str, path: str, body: dict, context: str) -> dict:
@@ -318,7 +333,8 @@ def _graph_permission_ids(token: str) -> tuple[dict[str, str], dict[str, str], s
         object ID in this tenant.
 
     Raises:
-        ConfigError: If a required permission name is unknown to Graph.
+        NetworkError: If Graph's answer lacks its service principal or a
+            permission NAPT needs.
     """
     data = _get(
         token,
@@ -329,15 +345,16 @@ def _graph_permission_ids(token: str) -> tuple[dict[str, str], dict[str, str], s
     graph_sp = (data.get("value") or [{}])[0]
     roles = {r["value"]: r["id"] for r in graph_sp.get("appRoles", [])}
     scopes = {s["value"]: s["id"] for s in graph_sp.get("oauth2PermissionScopes", [])}
-    missing = [p for p in APPLICATION_PERMISSIONS if p not in roles] + [
+    missing = {p for p in APPLICATION_PERMISSIONS if p not in roles} | {
         p for p in DELEGATED_PERMISSIONS if p not in scopes
-    ]
-    if missing or "id" not in graph_sp:
-        raise ConfigError(
-            "Microsoft Graph did not report the permissions NAPT needs: "
-            f"{', '.join(missing) or 'service principal not found'}"
-        )
-    return roles, scopes, graph_sp["id"]
+    }
+    if "id" not in graph_sp:
+        problem = "Microsoft Graph's own service principal was not found."
+    elif missing:
+        problem = f"The answer did not include {', '.join(sorted(missing))}."
+    else:
+        return roles, scopes, graph_sp["id"]
+    raise NetworkError(f"{_HINT_PERMISSION_LOOKUP_FAILED}Details: {problem}")
 
 
 # ---------------------------------------------------------------------------
@@ -665,9 +682,10 @@ def setup_app_registration(spec: SetupSpec) -> SetupResult:
     Raises:
         AuthError: If the administrator sign-in fails or lacks the rights
             to manage applications.
-        ConfigError: If the display name is ambiguous, a given client ID
-            does not exist, or Graph reports unexpected permission data.
-        NetworkError: On Graph API failures.
+        ConfigError: If the display name is ambiguous or a given client ID
+            does not exist.
+        NetworkError: On Graph API failures, or if Graph does not list the
+            permissions NAPT needs.
 
     Example:
         Provision a tenant and trust a CI workflow through OIDC:

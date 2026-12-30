@@ -81,7 +81,7 @@ import msal_extensions
 from napt.auth.spec import REQUIRED_PERMISSIONS
 from napt.exceptions import AuthError, ConfigError, NAPTError
 from napt.files import write_text_atomic
-from napt.graph.client import GRAPH_BASE, auth_headers, graph_request
+from napt.graph.client import DIRECTORY_BASE, auth_headers, graph_request
 from napt.logging import get_global_logger
 
 GRAPH_SCOPES = ["https://graph.microsoft.com/.default"]
@@ -128,6 +128,15 @@ _HINT_AZURE_CLI_USER = (
     "sessions only for service principals (CI/CD, e.g. azure/login with the\n"
     "NAPT app registration's client ID). For interactive use, run\n"
     "'napt auth login'.\n"
+)
+
+_HINT_AZURE_CLI_UNREADABLE = (
+    "Found an Azure CLI session, but NAPT could not read its token to tell\n"
+    "whether it is signed in as a service principal or as a user. NAPT uses\n"
+    "Azure CLI sessions only for service principals, so it did not use this one.\n\n"
+    "  CI/CD:        set AZURE_CLIENT_ID, AZURE_TENANT_ID and either\n"
+    "                AZURE_CLIENT_SECRET or AZURE_CLIENT_CERTIFICATE_PATH\n"
+    "  Interactive:  run 'napt auth login'\n"
 )
 
 _HINT_SESSION_EXPIRED = (
@@ -226,10 +235,11 @@ class AuthStatus:
         tenant_id: Tenant the token was issued for, when decodable.
         client_id: App registration the token was issued to, when decodable.
         expires_at: Access token expiry, when decodable.
-        permissions: Graph permissions carried by the token -- delegated
-            scopes (``scp``) or application roles (``roles``).
+        permissions: Graph permissions carried by the token: delegated
+            scopes (``scp``) or application roles (``roles``). ``None`` when
+            the token could not be decoded, so they are unknown.
         missing: Required Graph permissions (``REQUIRED_PERMISSIONS``) absent
-            from ``permissions``.
+            from ``permissions``. Empty when they are unknown.
     """
 
     method: str
@@ -237,7 +247,7 @@ class AuthStatus:
     tenant_id: str | None = None
     client_id: str | None = None
     expires_at: datetime | None = None
-    permissions: list[str] = field(default_factory=list)
+    permissions: list[str] | None = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
 
 
@@ -400,6 +410,8 @@ def _decode_claims(token: str) -> dict[str, Any]:
 
 def _status_from_token(token: str, method: str) -> AuthStatus:
     claims = _decode_claims(token)
+    if not claims:
+        return AuthStatus(method=method, permissions=None)
     # OIDC scopes MSAL requests on every sign-in; not Graph permissions.
     oidc = {"openid", "profile", "email", "offline_access"}
     scopes = set(str(claims.get("scp", "")).split()) - oidc
@@ -482,11 +494,12 @@ def _azure_cli_token() -> str | None:
     error, so it is not reported as "Not authenticated". A session signed
     in as a person is refused: its token is issued to the Azure CLI's own
     application, so Entra and Intune would attribute NAPT's actions to that
-    app rather than the NAPT registration.
+    app rather than the NAPT registration. So is a session whose token
+    cannot be decoded, since it may be a person's.
 
     Raises:
-        AuthError: If the Azure CLI session cannot get a token, or is
-            signed in as a user.
+        AuthError: If the Azure CLI session cannot get a token, is signed
+            in as a user, or has a token that does not say which it is.
     """
     try:
         token = AzureCliCredential().get_token(*GRAPH_SCOPES).token
@@ -495,6 +508,8 @@ def _azure_cli_token() -> str | None:
     except ClientAuthenticationError as err:
         raise AuthError(_HINT_AZURE_CLI_REJECTED.format(error=err)) from err
     claims = _decode_claims(token)
+    if not claims:
+        raise AuthError(_HINT_AZURE_CLI_UNREADABLE)
     is_app_only = claims.get("idtyp") == "app" or (
         "scp" not in claims and bool(claims.get("roles"))
     )
@@ -617,7 +632,7 @@ def _lookup_tenant(token: str) -> tuple[str | None, str | None]:
     try:
         body = graph_request(
             "GET",
-            f"{GRAPH_BASE}/organization?$select=displayName,verifiedDomains",
+            f"{DIRECTORY_BASE}/organization?$select=displayName,verifiedDomains",
             "tenant lookup",
             auth_headers(token),
             deadline=time.monotonic() + _TENANT_LOOKUP_BUDGET,

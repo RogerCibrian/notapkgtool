@@ -79,6 +79,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     open in another program stops with a message saying so instead of
     deleting part of the earlier build (previously the installer could
     vanish from `Files/` while the generated script stayed behind)
+- `napt auth setup` no longer stops with "Microsoft Graph did not report
+    the permissions NAPT needs" in a tenant where nothing is wrong. NAPT
+    read the permission list from Graph's beta endpoint under a name only
+    v1.0 defines. App registration, tenant, and group lookups now use v1.0;
+    Intune app calls stay on beta, which they need
+- `napt auth login` and `napt auth status` no longer report every
+    permission as missing when they cannot read the token. The permissions
+    are shown as `(unknown)`, and `status` exits 0. An Azure CLI session
+    whose token cannot be read is still refused, but no longer described as
+    signed in as a user
+- `intune.run_as_32_bit` is documented as what it does: it applies to the
+    detection and requirements scripts. The docs said it also covered the
+    installer, but Graph does not define such a setting for an app, and
+    NAPT no longer sends one
 
 ## [0.12.0] - 2026-10-05
 

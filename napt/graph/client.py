@@ -50,11 +50,15 @@ from napt.logging import get_global_logger
 # graduated to v1.0. Fields critical to Win32 app uploads (allowedArchitectures,
 # maxRunTimeInMinutes, displayVersion, allowAvailableUninstall) are beta-only.
 # The Intune portal, Intune PowerShell SDK, and Microsoft's own tooling all use
-# the beta endpoint. Do not change this to v1.0. The directory calls (app
-# registrations, service principals, the tenant's organization record) share
-# it, so every Graph URL in NAPT comes from one base; those resources have
-# the same shape on both versions.
+# the beta endpoint. Do not change this to v1.0. Only Intune calls belong here.
 GRAPH_BASE = "https://graph.microsoft.com/beta"
+
+# Directory calls (app registrations, service principals, permission grants,
+# groups, the tenant's organization record) use v1.0, which Microsoft supports
+# as a stable contract. The two versions differ: a service principal's
+# delegated permissions are oauth2PermissionScopes here and
+# publishedPermissionScopes on beta.
+DIRECTORY_BASE = "https://graph.microsoft.com/v1.0"
 
 # Seconds allowed for a Graph request.
 _GRAPH_TIMEOUT = 30

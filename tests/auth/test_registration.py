@@ -12,7 +12,10 @@ from napt.auth import credentials, registration
 from napt.auth.credentials import AuthConfig, AuthStore
 from napt.auth.registration import SetupSpec, setup_app_registration
 from napt.exceptions import AuthError, ConfigError, NetworkError
-from napt.graph.client import GRAPH_BASE
+
+# Written out rather than imported, so a change of API version in the code
+# fails here instead of following along.
+DIRECTORY_URL = "https://graph.microsoft.com/v1.0"
 
 GRAPH_SP_ID = "graph-sp"
 ROLE_IDS = {"DeviceManagementApps.ReadWrite.All": "role-dm", "Group.Read.All": "role-g"}
@@ -75,13 +78,14 @@ class FakeGraph:
     """Routes graph_request calls to canned responses and records writes."""
 
     def __init__(self, responses: dict[tuple[str, str], dict | list[dict]]):
-        # Keys are (method, path after the Graph base up to '?'); values are a
+        # Keys are (method, path after the v1.0 base up to '?'); values are a
         # dict, or a list of dicts returned in sequence for repeated calls.
         self.responses = responses
         self.calls: list[tuple[str, str, dict | None]] = []
 
     def __call__(self, method, url, context, headers, json=None, **kwargs):
-        path = url.replace(GRAPH_BASE, "").split("?")[0]
+        assert url.startswith(f"{DIRECTORY_URL}/"), f"not a v1.0 call: {url}"
+        path = url.removeprefix(DIRECTORY_URL).split("?")[0]
         self.calls.append((method, path, json))
         key = (method, path)
         if key not in self.responses:
@@ -420,6 +424,9 @@ def test_setup_encodes_the_display_name_in_the_filter(user_dir, bootstrap) -> No
 
     lookup = next(u for u in urls if "/applications?" in u and "displayName" in u)
     assert "displayName eq 'R%26D%20%231%20O''Brien'" in lookup
+
+
+def test_setup_rejects_an_unknown_client_id(user_dir, bootstrap) -> None:
     """Tests that an explicit --client-id must exist."""
     graph = FakeGraph(
         {
@@ -432,17 +439,31 @@ def test_setup_encodes_the_display_name_in_the_filter(user_dir, bootstrap) -> No
 
 
 def test_setup_fails_when_graph_lacks_permission_names(user_dir, bootstrap) -> None:
-    """Tests that missing Graph permission definitions are reported, not KeyError."""
-    graph = FakeGraph(
-        {
-            ("GET", "/servicePrincipals"): {
-                "value": [
-                    {"id": GRAPH_SP_ID, "appRoles": [], "oauth2PermissionScopes": []}
-                ]
-            }
-        }
-    )
-    with pytest.raises(ConfigError, match="DeviceManagementApps.ReadWrite.All"):
+    """Tests that a permission Graph does not list is reported as a failed
+    lookup, not as something wrong with the account or the registration."""
+    body = _graph_sp_response()
+    del body["value"][0]["oauth2PermissionScopes"]
+    graph = FakeGraph({("GET", "/servicePrincipals"): body})
+
+    with pytest.raises(NetworkError, match="DeviceManagementApps.ReadWrite.All") as exc:
+        _run(graph, SetupSpec(tenant_id="tid"))
+
+    message = str(exc.value)
+    assert "nothing was changed" in message
+    assert "not with your account or the app registration" in message
+    assert "--print-only" in message
+    # Listed once, though both kinds of permission share the name.
+    assert message.count("Group.Read.All") == 1
+    assert graph.writes() == []
+
+
+def test_setup_fails_when_graph_service_principal_is_missing(
+    user_dir, bootstrap
+) -> None:
+    """Tests that a tenant without Graph's service principal is named as such."""
+    graph = FakeGraph({("GET", "/servicePrincipals"): {"value": []}})
+
+    with pytest.raises(NetworkError, match="service principal was not found"):
         _run(graph, SetupSpec(tenant_id="tid"))
 
 
@@ -510,7 +531,7 @@ def test_consent_retries_until_service_principal_replicates(
     attempts = {"n": 0}
 
     def flaky_graph(method, url, context, headers, json=None, **kwargs):
-        path = url.replace(GRAPH_BASE, "").split("?")[0]
+        path = url.removeprefix(DIRECTORY_URL).split("?")[0]
         if (method, path) == ("POST", "/servicePrincipals/sp/appRoleAssignments"):
             attempts["n"] += 1
             if attempts["n"] == 1:
@@ -537,7 +558,7 @@ def test_consent_retries_until_service_principal_replicates(
     # Second /servicePrincipals GET must return the NAPT SP; FakeGraph above is
     # rebuilt per call, so answer it explicitly.
     def graph(method, url, context, headers, json=None, **kwargs):
-        path = url.replace(GRAPH_BASE, "").split("?")[0]
+        path = url.removeprefix(DIRECTORY_URL).split("?")[0]
         if (method, path) == ("GET", "/servicePrincipals") and "appId eq 'cid'" in url:
             return {"value": [{"id": "sp"}]}
         return flaky_graph(method, url, context, headers, json, **kwargs)
