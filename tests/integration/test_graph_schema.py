@@ -2,17 +2,20 @@
 
 Unit tests answer Graph calls with responses written by hand, so a property
 name that is wrong in the code is wrong in the test too. These tests run the
-real functions, record each request, and look every path, query, and body
-property up in the schema Graph publishes for the API version the request
-goes to. The schema is public, so no tenant or credential is needed.
+real functions, record each request and each property read from the answer,
+and look them all up in the schema Graph publishes for the API version the
+request goes to. The answers made up here are held to the same schema. It is
+public, so no tenant or credential is needed.
 
 A new Graph call has to be driven by one of the helpers below; the last test
-fails until it is. A response property it reads goes in RESPONSE_PROPERTIES.
+fails until it is. If other code reads the answer, drive that code too, as
+_use_apps does, and give Recorder an answer with the properties it reads.
 """
 
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 import json as jsonlib
 from pathlib import Path
 import re
@@ -28,11 +31,14 @@ import napt
 from napt.auth import credentials, registration
 from napt.auth.registration import SetupSpec, setup_app_registration
 from napt.graph import intune
-from napt.state.stamp import ENTRY_UPDATE
+from napt.promote.drift import detect_drift
+from napt.state.deployment import create_default_deployment_state
+from napt.state.stamp import ENTRY_UPDATE, build_stamp
 from napt.upload.manager import (
     _ARCH_MAP,
     _build_app_metadata,
     _read_build_manifest,
+    _upload_single_app,
 )
 from tests.upload.conftest import make_package_dir
 
@@ -41,24 +47,10 @@ pytestmark = pytest.mark.integration
 GRAPH_URL = "https://graph.microsoft.com"
 _EDM = "{http://docs.oasis-open.org/odata/ns/edm}"
 
-# Response properties NAPT reads that no $select names, by API version and
-# type. Requests are checked from what the code sends; these cannot be.
-RESPONSE_PROPERTIES = {
-    "v1.0": {
-        "appRole": ["id", "value"],
-        "permissionScope": ["id", "value"],
-        "oAuth2PermissionGrant": ["id", "scope"],
-        "federatedIdentityCredential": ["issuer", "subject"],
-        "verifiedDomain": ["name", "isDefault"],
-    },
-    "beta": {
-        "win32LobApp": ["id", "notes", "committedContentVersion"],
-        "mobileAppContent": ["id"],
-        "mobileAppContentFile": ["id", "uploadState", "azureStorageUri"],
-        "mobileAppAssignment": ["intent", "target"],
-        "groupAssignmentTarget": ["groupId"],
-    },
-}
+# The federated credential setup is asked for, and the release the app in the
+# recorder's answers was built from.
+ISSUER = "https://token.actions.githubusercontent.com"
+RELEASE = "a" * 64
 
 
 class Schema:
@@ -190,13 +182,34 @@ def _short(edm: str) -> str:
     return edm.removeprefix("Collection(").rstrip(")").rsplit(".", 1)[-1]
 
 
+class Answer(dict):
+    """An object in a Graph answer that reports each property read from it."""
+
+    def __init__(self, value: dict, on_read: Callable[[str], None]) -> None:
+        super().__init__(value)
+        self.on_read = on_read
+
+    def __getitem__(self, key):
+        self.on_read(key)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        self.on_read(key)
+        return super().get(key, default)
+
+
 class Recorder:
     """Stands in for the Graph transport: records requests, answers plausibly."""
 
-    def __init__(self) -> None:
+    def __init__(self, schemas: dict[str, Schema]) -> None:
+        self.schemas = schemas
         self.requests: list[tuple[str, str, dict | None]] = []
         # Every line on the call stack of a request, as (file, line number).
         self.lines: set[tuple[Path, int]] = set()
+        # Every property the code read, as (version, type, property).
+        self.reads: set[tuple[str, str, str]] = set()
+        # What is wrong with the answers made up below.
+        self.answer_problems: list[str] = []
 
     def __call__(self, method, url, *, json=None, **_) -> requests.Response:
         self.requests.append((method, url, json))
@@ -204,13 +217,46 @@ class Recorder:
         while frame is not None:
             self.lines.add((Path(frame.f_code.co_filename), frame.f_lineno))
             frame = frame.f_back
+        version, path, _ = _split(url)
+        schema = self.schemas[version]
+        name, members = schema.resolve(path)
+        answer = self._answer(method, url)
+        for item in _items(answer):
+            self.answer_problems += schema._body_problems(name, members, item)
         response = requests.Response()
         response.status_code = 200
-        response._content = jsonlib.dumps(self._answer(method, url)).encode()
+        response._content = jsonlib.dumps(answer).encode()
+        response.json = lambda: self._track(answer, schema, name)
         return response
+
+    def _track(self, value, schema: Schema, name: str):
+        """Wraps an answer so that what the code reads from it is recorded."""
+        if isinstance(value, list):
+            return [self._track(item, schema, name) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if isinstance(value.get("value"), list):
+            return {**value, "value": self._track(value["value"], schema, name)}
+        name = _short(value.get("@odata.type", name))
+        members = schema.members(name) if name in schema.types else {}
+        wrapped = {
+            key: self._track(item, schema, _short(members.get(key, "")))
+            for key, item in value.items()
+        }
+
+        def note(key: str) -> None:
+            if not key.startswith("@odata."):
+                self.reads.add((schema.version, name, key))
+
+        return Answer(wrapped, note)
 
     def _answer(self, method: str, url: str) -> dict:
         path = urlsplit(url).path
+        if method in ("PATCH", "DELETE") or path.endswith(("/assign", "/commit")):
+            return {}
+        if method == "POST":
+            is_app = path.endswith("/applications")
+            return {"id": "new", "appId": "cid"} if is_app else {"id": "new"}
         if registration._MS_GRAPH_APP_ID in url:
             return {
                 "value": [
@@ -223,21 +269,52 @@ class Recorder:
                     }
                 ]
             }
-        if path.endswith("/groups"):
-            return {"value": [{"id": "group"}]}
-        if method == "GET" and "/files/" in path:
+        if "/files/" in path:
             committed = any(u.endswith("/commit") for _, u, _ in self.requests)
             state = (
                 "commitFileSuccess" if committed else "azureStorageUriRequestSuccess"
             )
             return {"uploadState": state, "azureStorageUri": "https://blob.example/x"}
-        if method == "GET":
-            return {"value": []}
-        return {"id": "new", "appId": "cid"}
+        app = {"id": "a", "notes": build_stamp("test-app", ENTRY_UPDATE, RELEASE)}
+        if path.endswith("/mobileApps/a"):
+            app["@odata.type"] = "#microsoft.graph.win32LobApp"
+            return {**app, "committedContentVersion": "1"}
+        entries = {
+            "organization": {
+                "displayName": "Contoso",
+                "verifiedDomains": [{"name": "contoso.com", "isDefault": True}],
+            },
+            "groups": {"id": "group"},
+            "appRoleAssignments": {"appRoleId": "other", "resourceId": "graph-sp"},
+            "federatedIdentityCredentials": {"issuer": ISSUER, "subject": "other"},
+            "mobileApps": app,
+            "assignments": {
+                "intent": "available",
+                "target": {
+                    "@odata.type": "#microsoft.graph.groupAssignmentTarget",
+                    "groupId": "group",
+                },
+            },
+        }
+        entry = entries.get(path.rsplit("/", 1)[-1])
+        return {"value": [entry] if entry else []}
 
 
 def _definitions(names) -> list[dict]:
     return [{"value": name, "id": name} for name in names]
+
+
+def _items(answer: dict) -> list[dict]:
+    """Returns the entries of a page, or a single object as the only entry."""
+    page = answer.get("value")
+    return page if isinstance(page, list) else [answer]
+
+
+def _split(url: str) -> tuple[str, str, str]:
+    """Splits a Graph URL into API version, path, and query."""
+    version, _, rest = url.removeprefix(f"{GRAPH_URL}/").partition("/")
+    path, _, query = rest.partition("?")
+    return version, path, query
 
 
 @pytest.fixture(scope="module")
@@ -252,10 +329,10 @@ def schemas() -> dict[str, Schema]:
 
 
 @pytest.fixture
-def graph(tmp_path, monkeypatch):
+def graph(schemas, tmp_path, monkeypatch):
     """Records what the code sends to Graph, without sending it."""
     monkeypatch.setenv("NAPT_USER_DIR", str(tmp_path))
-    recorder = Recorder()
+    recorder = Recorder(schemas)
     with patch("napt.graph.client.send", recorder):
         yield recorder
 
@@ -264,8 +341,7 @@ def _problems(schemas: dict[str, Schema], recorder: Recorder) -> list[str]:
     assert recorder.requests, "no Graph request was recorded"
     found: list[str] = []
     for method, url, body in recorder.requests:
-        version, _, rest = url.removeprefix(f"{GRAPH_URL}/").partition("/")
-        path, _, query = rest.partition("?")
+        version, path, query = _split(url)
         found += [
             f"{method} /{path}: {problem}"
             for problem in schemas[version].problems(path, query, body)
@@ -310,7 +386,7 @@ def _create_registration() -> None:
     """Makes every call 'napt auth setup' makes in a fresh tenant."""
     spec = SetupSpec(
         tenant_id="tid",
-        federated_issuer="https://token.actions.githubusercontent.com",
+        federated_issuer=ISSUER,
         federated_subject="repo:contoso/apps:ref:refs/heads/main",
     )
     with patch("napt.auth.registration._bootstrap_token", return_value="tok"):
@@ -383,6 +459,35 @@ def _manage_app(make_config, fake_metadata, tmp_path: Path) -> None:
     intune.delete_mobile_app("t", "a")
 
 
+def _use_apps(make_config, fake_metadata) -> None:
+    """Runs the upload and promote code that reads Intune's answers."""
+    apps = intune.list_mobile_apps("t")
+    adopted = _upload_single_app(
+        "t",
+        {"displayName": "Test App"},
+        lambda: pytest.fail("an adopted app uploads nothing"),
+        fake_metadata,
+        apps,
+        "test-app",
+        ENTRY_UPDATE,
+        RELEASE,
+        1,
+        2,
+        3,
+        3,
+    )
+    assert adopted == "a"
+
+    ring = {"name": "pilot", "groups": ["Pilot Devices"], "promote_after_days": 0}
+    config = make_config({"id": "test-app", "deployment": {"rings": [ring]}})
+    state = {
+        **create_default_deployment_state(),
+        "rings": {"pilot": {"sha256": RELEASE}},
+    }
+    findings = detect_drift("t", {"test-app": config}, {"test-app": state}, apps)
+    assert [f["kind"] for f in findings] == ["intent_mismatch"]
+
+
 def test_setup_requests_match_the_schema(schemas, graph) -> None:
     """Tests that the calls that create a registration use names Graph defines."""
     _create_registration()
@@ -423,22 +528,34 @@ def test_app_requests_match_the_schema(
     assert _problems(schemas, graph) == []
 
 
-@pytest.mark.parametrize("version", RESPONSE_PROPERTIES)
-def test_response_properties_are_in_the_schema(schemas, version) -> None:
-    """Tests that the response properties NAPT reads exist."""
-    missing = [
+def test_answers_are_read_by_names_in_the_schema(
+    schemas, graph, make_config, fake_metadata, tmp_path
+) -> None:
+    """Tests that every property the code reads from an answer is one Graph
+    defines, and that the answers it was given here are ones Graph could send."""
+    _create_registration()
+    _update_registration(graph)
+    _look_up_names()
+    _manage_app(make_config, fake_metadata, tmp_path)
+    _use_apps(make_config, fake_metadata)
+
+    assert graph.answer_problems == []
+    unknown = [
         f"{version} {name} has no {prop}"
-        for name, props in RESPONSE_PROPERTIES[version].items()
-        for prop in props
-        if prop not in schemas[version].members(name)
+        for version, name, prop in sorted(graph.reads)
+        if name not in schemas[version].types
+        or prop not in schemas[version].members(name)
     ]
-    assert missing == []
-
-
-def test_upload_states_are_in_the_schema(schemas) -> None:
-    """Tests that the upload states NAPT waits for are ones Intune reports."""
-    states = schemas["beta"].enums["mobileAppContentFileUploadState"]
-    assert {"azureStorageUriRequestSuccess", "commitFileSuccess"} <= states
+    assert unknown == []
+    # One from each part of NAPT, so a driver that stops reading is noticed.
+    assert graph.reads >= {
+        ("v1.0", "permissionScope", "value"),
+        ("v1.0", "federatedIdentityCredential", "subject"),
+        ("v1.0", "verifiedDomain", "isDefault"),
+        ("beta", "mobileAppContentFile", "azureStorageUri"),
+        ("beta", "win32LobApp", "committedContentVersion"),
+        ("beta", "groupAssignmentTarget", "groupId"),
+    }
 
 
 def test_a_property_of_the_other_version_is_caught(schemas) -> None:

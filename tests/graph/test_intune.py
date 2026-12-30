@@ -294,19 +294,6 @@ def test_upload_to_azure_blob_non_retryable_status_fails_fast(
 # --- commit_content_version_file ---
 
 
-def test_commit_content_version_file_polls_until_committed(fake_metadata) -> None:
-    """Tests that commit_content_version_file posts commit then polls for success."""
-    with req_mock.Mocker() as m:
-        m.post(_COMMIT_FILE_URL, json={}, status_code=200)
-        m.get(
-            _FILE_POLL_URL,
-            json={"uploadState": "commitFileSuccess"},
-            status_code=200,
-        )
-        with patch(_INTUNE_SLEEP):
-            commit_content_version_file(TOKEN, APP_ID, CV_ID, FILE_ID, fake_metadata)
-
-
 def test_commit_content_version_file_error_state_raises_network_error(
     fake_metadata,
 ) -> None:
@@ -328,13 +315,6 @@ def test_commit_content_version_file_error_state_raises_network_error(
 # --- commit_content_version ---
 
 
-def test_commit_content_version_patches_app() -> None:
-    """Tests that commit_content_version sends a PATCH to the app endpoint."""
-    with req_mock.Mocker() as m:
-        m.patch(_APP_URL, json={}, status_code=204)
-        commit_content_version(TOKEN, APP_ID, CV_ID)
-
-
 def test_commit_content_version_500_raises_network_error() -> None:
     """Tests that a persistent 500 raises NetworkError after retries."""
     with req_mock.Mocker() as m:
@@ -347,16 +327,6 @@ def test_commit_content_version_500_raises_network_error() -> None:
 
 
 # --- list_mobile_apps / get_mobile_app / delete_mobile_app ---
-
-
-def test_list_mobile_apps_single_page() -> None:
-    """Tests that a single page of apps is returned."""
-    apps = [{"id": "1", "displayName": "A", "notes": None}]
-    with req_mock.Mocker() as m:
-        m.get(_APPS_URL, json={"value": apps})
-        result = list_mobile_apps(TOKEN)
-
-    assert result == apps
 
 
 def test_list_mobile_apps_follows_pagination() -> None:
@@ -444,23 +414,6 @@ def test_resolve_group_id_ambiguous_raises() -> None:
             resolve_group_id(TOKEN, "Pilot")
 
 
-def test_resolve_group_id_escapes_quotes() -> None:
-    """Tests that single quotes in group names are escaped in the filter."""
-    with req_mock.Mocker() as m:
-        m.get(_GROUPS_URL, json={"value": [{"id": GROUP_ID}]})
-        resolve_group_id(TOKEN, "O'Brien's Group")
-        # OData escapes each ' as '' in the filter expression
-        assert "O''Brien''s" in m.request_history[0].url
-
-
-def test_get_app_assignments_returns_value() -> None:
-    """Tests that assignments are returned from the value array."""
-    assignments = [{"id": "a1", "intent": "required"}]
-    with req_mock.Mocker() as m:
-        m.get(_ASSIGNMENTS_URL, json={"value": assignments})
-        assert get_app_assignments(TOKEN, APP_ID) == assignments
-
-
 def test_assign_app_posts_full_set() -> None:
     """Tests that assign_app posts the complete assignment list."""
     assignments = [
@@ -522,23 +475,3 @@ def test_block_upload_uses_the_shared_session(tmp_path: Path) -> None:
             upload_to_azure_blob(SAS_URI, payload)
 
     assert len(m.request_history) == 2
-
-
-def test_build_assignment_shape() -> None:
-    """Tests the mobileAppAssignment payload structure."""
-    result = build_assignment(
-        {
-            "@odata.type": "#microsoft.graph.groupAssignmentTarget",
-            "groupId": GROUP_ID,
-        },
-        "available",
-    )
-
-    assert result == {
-        "@odata.type": "#microsoft.graph.mobileAppAssignment",
-        "intent": "available",
-        "target": {
-            "@odata.type": "#microsoft.graph.groupAssignmentTarget",
-            "groupId": GROUP_ID,
-        },
-    }

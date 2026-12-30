@@ -43,7 +43,7 @@ Don't write framing like "third-party extension API," "implementing custom strat
 **Every call to Graph must be tested against a live test tenant.** A mock is written by the same hand as the code, so it repeats the code's mistakes and never notices when Graph changes. A PR that adds or changes a Graph call needs all three:
 
 1. **Unit test** with a mocked transport, for what NAPT does with the answer.
-2. **Schema check** in `tests/integration/test_graph_schema.py`, which compares the request with Microsoft's published schema. It fails until the new call is driven there; add response properties the call reads to `RESPONSE_PROPERTIES`.
+2. **Schema check** in `tests/integration/test_graph_schema.py`, which compares the request, and the properties NAPT reads from the answer, with Microsoft's published schema. It fails until the new call is driven there; drive the code that reads the answer too.
 3. **Live test** against the test tenant, before the PR is opened. Run the `napt` command that makes the call and say in the PR what was run and what came back. Never test against a production tenant.
 
 **API version:** directory calls (app registrations, service principals, permission grants, groups, organization) use `DIRECTORY_BASE` (v1.0). Intune app calls use `GRAPH_BASE` (beta), which has fields v1.0 lacks. Use beta for something new only when v1.0 cannot do it.
