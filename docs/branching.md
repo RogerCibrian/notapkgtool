@@ -237,8 +237,8 @@ git push origin fix/security-vulnerability
 - Commit early and often with clear messages
 - Keep branches short-lived (merge within 1 week)
 - Run the full check sequence before committing: `ruff check --fix`,
-  `black`, `pyright`, `vulture`, then `pytest tests/` (the `/ship` skill
-  runs all of these in order)
+  `black`, `pyright`, `vulture`, then `pytest tests/` (the `/ship-pr`
+  skill runs all of these in order)
 - Update branch with `main` if it's behind
 - Delete branches after merging
 

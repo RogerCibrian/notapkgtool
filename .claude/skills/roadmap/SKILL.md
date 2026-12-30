@@ -18,9 +18,9 @@ If unclear, read `docs/roadmap.md` first and ask.
 ## Step 2: Determine the category
 
 Group entries by:
-- **User-Facing Features** — things end users will notice
-- **Code Quality & Validation** — internal correctness improvements
-- **Technical Enhancements** — perf, infra, refactoring with technical payoff
+- **User-facing features**: things end users will notice
+- **Code quality & validation**: internal correctness improvements
+- **Technical enhancements**: perf, infra, refactoring with technical payoff
 
 If the feature doesn't clearly belong to any category, ask before assuming.
 
@@ -43,11 +43,11 @@ why it matters. Wrap at 80 chars.
 - Benefit 1
 - Benefit 2
 
-**Prerequisites**: (optional — external things that must exist before work starts)
+**Prerequisites**: (optional: external things that must exist before work starts)
 
 - Item 1
 
-**Dependencies**: (optional — NAPT features or technical blockers)
+**Dependencies**: (optional: NAPT features or technical blockers)
 
 - Item 1
 
@@ -56,7 +56,7 @@ why it matters. Wrap at 80 chars.
 
 ## Field rules
 
-- Use `####` (H4) headings — **no status emoji in the header**
+- Use `####` (H4) headings, with **no status emoji in the header**
 - `**Status**`, `**Complexity**`, `**Value**` have no blank lines between them; blank line after the group
 - Complexity always includes a time estimate for active/idea entries:
   - `Low (few hours to 1 day)`
@@ -65,9 +65,9 @@ why it matters. Wrap at 80 chars.
   - `Very High (5-10 days)`
   - Omit the estimate for completed entries (e.g., just `High`)
 - `**Benefits**:` always has a blank line before the bullet list
-- `**Prerequisites**:` — things that must exist externally before starting (e.g., Azure CLI, stable schema)
-- `**Dependencies**:` — technical blockers or other NAPT features that must be built first
-- `**Related**:` — inline note or link, no bullet list
+- `**Prerequisites**:` lists things that must exist externally before starting (e.g., Azure CLI, stable schema)
+- `**Dependencies**:` lists technical blockers or other NAPT features that must be built first
+- `**Related**:` is an inline note or link, no bullet list
 - For completed entries, use `**Changes**:` (what was done) or `**Notes**:` (implementation details) instead of Benefits
 
 ## Status progression
@@ -89,4 +89,4 @@ why it matters. Wrap at 80 chars.
 
 ## Step 5: Confirm
 
-Tell the user: which category, what status, and the exact heading you used. Don't over-explain — a one-line summary is enough.
+Tell the user: which category, what status, and the exact heading you used. Don't over-explain; a one-line summary is enough.

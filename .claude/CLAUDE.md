@@ -6,12 +6,12 @@
 
 **NAPT does not:** commit, branch, push, tag, or open PRs on the user's repository, and it contains no CI/CD workflow logic. Don't add `--create-pr` flags. Read-only `git ls-remote`, `git fetch`, and object reads against upstream recipe repositories are transport for `napt upstream` (`napt/upstream/git.py`) and are allowed; they run in a temporary directory and never touch the user's working tree or `.git`.
 
-**Audience — CLI tool, not a library:** NAPT is a CLI consumed via `napt <command>`. Write docstrings, examples, and architectural decisions for two audiences only:
+**Audience (CLI tool, not a library):** NAPT is a CLI consumed via `napt <command>`. Write docstrings, examples, and architectural decisions for two audiences only:
 
-1. **CLI users** — interact via `napt <command>`; never import NAPT in their own code.
-2. **Contributors** — work inside this codebase.
+1. **CLI users** interact via `napt <command>`; they never import NAPT in their own code.
+2. **Contributors** work inside this codebase.
 
-Don't write framing like "third-party extension API," "implementing custom strategies in your project," or "as a library user." Code is organized for internal clarity and CLI ergonomics, not for external Python consumers. Public Python entry points (e.g. `discover_recipe`, `validate_recipe`) exist for testing and scripting but are not a stability contract — don't add backwards-compat shims, plugin systems, or extension hooks aimed at downstream Python users.
+Don't write framing like "third-party extension API," "implementing custom strategies in your project," or "as a library user." Code is organized for internal clarity and CLI ergonomics, not for external Python consumers. Public Python entry points (e.g. `discover_recipe`, `validate_recipe`) exist for testing and scripting but are not a stability contract, so don't add backwards-compat shims, plugin systems, or extension hooks aimed at downstream Python users.
 
 **No backward compatibility (pre-release):** Implement cleanest solutions directly. Remove deprecated code immediately. No migration paths or fallback logic. After v1.0.0, standard semver applies.
 
@@ -52,7 +52,7 @@ Use **ruff** + **black**. Fix all errors before committing. Never ignore errors.
 
 **Line length:** 88 chars max. Break with parentheses or multiple lines. Black wraps code; ruff's E501 enforces the limit on docstrings, comments, and strings. Put a long cross-reference link on its own line (ruff exempts a line that is a single unbreakable token). Use `# noqa: E501` only for content that cannot wrap, such as an embedded file template, and say why in a comment.
 
-**Dead code:** **vulture** detects unreferenced code. It scans `napt/` only — never `tests/`, so test references can't keep a corpse alive. Configuration is in `[tool.vulture]`. A finding means either delete the code or add a commented entry to `vulture_whitelist.py`; never raise the confidence threshold (unused functions score 60, so a higher floor blinds the check).
+**Dead code:** **vulture** detects unreferenced code. It scans `napt/` only, never `tests/`, so test references can't keep a corpse alive. Configuration is in `[tool.vulture]`. A finding means either delete the code or add a commented entry to `vulture_whitelist.py`; never raise the confidence threshold (unused functions score 60, so a higher floor blinds the check).
 
 ```powershell
 .venv\Scripts\python.exe -m vulture
@@ -95,7 +95,7 @@ Example:
         ```
 ```
 
-**Example sections belong to functions and classes only.** Module docstrings never carry `Example:` sections or Python code fences — NAPT is a CLI, and a module-level Python quick-start is library documentation for a consumer that doesn't exist. Put the example on the specific function or class whose contract it demonstrates. CLI examples (`$ napt ...`) in module docstrings are fine.
+**Example sections belong to functions and classes only.** Module docstrings never carry `Example:` sections or Python code fences: NAPT is a CLI, and a module-level Python quick-start is library documentation for a consumer that doesn't exist. Put the example on the specific function or class whose contract it demonstrates. CLI examples (`$ napt ...`) in module docstrings are fine.
 
 **Bullet lists in sections:** Indent 4 spaces. In main description: no extra indent, blank line before list.
 
@@ -128,13 +128,13 @@ Don't repeat the class name (DiscoverResult) - mkdocstrings extracts it from the
 
 **Test docstrings:** Use `"""Tests that <condition>."""` format. Keep brief.
 
-**Cross-references:** Use Markdown reference links — `[Display Name][full.dotted.path]` — never Sphinx-style (`:class:`, `:func:`, `:meth:`, `:mod:`). Sphinx syntax renders as literal text in mkdocstrings. The short form `[Name][]` only works when `Name` is itself the full identifier; for project symbols always use the full dotted path. For stdlib types, don't link — wrap in double backticks (e.g. `` ``typing.Protocol`` ``).
+**Cross-references:** Use Markdown reference links (`[Display Name][full.dotted.path]`), never Sphinx-style (`:class:`, `:func:`, `:meth:`, `:mod:`). Sphinx syntax renders as literal text in mkdocstrings. The short form `[Name][]` only works when `Name` is itself the full identifier; for project symbols always use the full dotted path. For stdlib types, don't link; wrap in double backticks (e.g. `` ``typing.Protocol`` ``).
 
 **No meta-commentary in docstrings or code.** Describe the subject, not the writing. Skip defensive denials ("this is internal, not a public API"), syntax explanations ("the reference above uses the short form because..."), and any sentence that explains how you wrote rather than what the thing is.
 
 **Validate rendering:**
 ```powershell
-.venv\Scripts\python.exe -m mkdocs serve
+.venv\Scripts\python.exe -m mkdocs build --strict
 ```
 
 ---
@@ -174,7 +174,7 @@ All `napt/**/*.py` files require before docstring:
 | `ConfigError` | Recipe/YAML errors, missing fields, invalid config |
 | `NetworkError` | HTTP failures, API errors, download issues |
 | `PackagingError` | PSADT errors, MSI extraction, build failures |
-| `StateError` | Corrupted or invalid persisted state (`state/`, `cache/`) |
+| `StateError` | Corrupted or invalid persisted state (`state/`) |
 | `AuthError` | No usable credential, sign-in failure, Graph 401/403 |
 
 **User-facing errors (anything a napt command surfaces):** Use custom exceptions. **Private helpers / bugs:** Use built-in.
@@ -216,7 +216,7 @@ Domain types and internal types also stay co-located with their logic. The CLI p
 
 **Package `__init__.py` files are docstring-only: no re-exports, no exceptions.** Import every name from its defining module: `from napt.state.deployment import record_pending`, never `from napt.state import record_pending`. This keeps the import graph equal to the real dependencies, makes circular imports through package inits structurally impossible, and keeps CLI startup from loading subsystems a command doesn't use.
 
-The package version is not defined in code — `pyproject.toml` is the single source. Read it at runtime with `get_version()` from `napt/version.py` (a cached `importlib.metadata` lookup); never add a `__version__` dunder.
+The package version is not defined in code; `pyproject.toml` is the single source. Read it at runtime with `get_version()` from `napt/version.py` (a cached `importlib.metadata` lookup); never add a `__version__` dunder.
 
 ---
 
@@ -242,7 +242,7 @@ Update docs when code changes affect user-facing behavior.
 
 **Formatting:** Use sentence case for headings. One sentence per line in source. Wrap at 80 chars for prose.
 
-**Validate:** Run `mkdocs serve` before committing doc changes.
+**Validate:** Run `mkdocs build --strict` before committing doc changes.
 
 ---
 
@@ -294,7 +294,7 @@ Follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Focus on 
 
 ## Roadmap
 
-When the user mentions deferred features ("add to roadmap", "let's do this later"), run `/roadmap`. The skill enforces the standard entry structure (Status / Complexity / Value / Description / Benefits / Prerequisites / Dependencies / Related), the status-progression vocabulary, and category placement (User-Facing Features / Code Quality & Validation / Technical Enhancements) in `docs/roadmap.md`.
+When the user mentions deferred features ("add to roadmap", "let's do this later"), run `/roadmap`. The skill enforces the standard entry structure (Status / Complexity / Value / Description / Benefits / Prerequisites / Dependencies / Related), the status-progression vocabulary, and category placement (User-facing features / Code quality & validation / Technical enhancements) in `docs/roadmap.md`.
 
 Completed entries move to **Recently completed** and stay there only until the next release ships; `/release` then deletes anything shipped in an earlier release. The changelog is the permanent record.
 
@@ -317,12 +317,12 @@ Completed entries move to **Recently completed** and stay there only until the n
 - "How did it happen?" (implementation detail) → `verbose`
 
 Examples:
-- `"Version unchanged, using cached file"` → `info` (step was skipped)
-- `"Cached ETag: abc123"` → `verbose` (internal state detail)
+- `"Version 26.06 already downloaded, using <path>"` → `info` (step was skipped)
+- `"Previous ETag: abc123"` → `verbose` (internal state detail)
 - `"Created Intune app: <id>"` → `info` (key result from external system)
 - `"Content version: <cv_id>"` → `verbose` (intermediate internal ID)
 - `"Downloading PSADT 4.1.7..."` → `info` (network action the user should see)
-- `"Copying file: PSAppDeployToolkit/"` → `verbose` (internal file operation)
+- `"Copying installer: setup.msi"` → `verbose` (internal file operation)
 
 **Prefixes:** The prefix names the pipeline stage the message belongs to
 (`DISCOVERY`, `BUILD`, `PACKAGE`, `UPLOAD`, `PROMOTE`, `INIT`, `UPSTREAM`). Shared
@@ -355,11 +355,9 @@ Use ASCII-only in console output. Windows (cp1252, cp437) causes `UnicodeEncodeE
 
 Never write an em dash (U+2014) anywhere in the repository: code, comments, docstrings, string literals, tests, docs, changelog, recipes, commit messages, or PR text. Restructure the sentence with a comma, colon, semicolon, or parentheses; pick the one that fits the meaning rather than swapping in a hyphen. En dashes (U+2013) follow the same rule; write numeric ranges with "to" or a hyphen.
 
-**Fix as you go:** the existing em dashes are cleaned up incrementally, not in a sweep. When you change a line that contains one, remove it. When you edit inside a function, class, docstring, or docs section, remove the others in that same block while you are there. Don't go hunting in files the change doesn't otherwise touch.
-
 In runtime strings an em dash is also a `Console Output` violation, since it can raise `UnicodeEncodeError` on a cp1252 console.
 
-Nothing checks this mechanically: ruff's `RUF001`-`RUF003` flag the en dash but not the em dash, so it is a review-time rule.
+`tests/test_text_rules.py` fails on either dash in any file in the repository, new files included. It cannot see commit messages or PR text, so check those yourself. Where a test needs one of these characters, write it as a `\u` escape.
 
 ---
 

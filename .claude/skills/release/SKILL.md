@@ -13,16 +13,16 @@ You are preparing a NAPT release. Semver (no `v` prefix). Follow every step in o
 
 The user passes the target version as `X.Y.Z`. If absent, ask before proceeding.
 
-Phase detection keys off `origin/main`, not your current checkout — both phases operate
+Phase detection keys off `origin/main`, not your current checkout: both phases operate
 on `origin/main` regardless of what you have checked out, so the branch you are standing
 on never affects the release. Check state:
-- `git fetch origin` — refresh remote refs first.
-- `git tag -l X.Y.Z` — does the tag already exist? If yes, stop — release already published.
-- `git show origin/main:pyproject.toml` — read `version` under `[project]`.
+- `git fetch origin`: refresh remote refs first.
+- `git tag -l X.Y.Z`: does the tag already exist? If yes, stop; the release is already published.
+- `git show origin/main:pyproject.toml`: read `version` under `[project]`.
 
 **Phase 2 (tag and publish):** Tag does not exist and the pyproject version on
 `origin/main` is already `X.Y.Z` (the release PR was squash-merged). This detection holds
-even if unrelated commits landed on main after the merge — Phase 2 locates the exact
+even if unrelated commits landed on main after the merge, because Phase 2 locates the exact
 release commit to tag.
 **Phase 1 (open release PR):** Tag does not exist and the version is anything else.
 
@@ -32,13 +32,13 @@ Report which phase you detected before proceeding.
 
 The release must be cut from a clean `main`, never from whatever branch you happen to be
 on. Forking the branch from `origin/main` guarantees the PR diff contains only the version
-bump and changelog promotion — nothing from an unrelated feature branch can leak in.
+bump and changelog promotion; nothing from an unrelated feature branch can leak in.
 
 1. **Verify clean working tree.** Run `git status`. If there are uncommitted changes, stop
-   and ask the user how to handle them — switching branches would carry or lose them.
+   and ask the user how to handle them; switching branches would carry or lose them.
 
 2. **Check `[Unreleased]` has content.** Read it from the release base, not your checkout:
-   `git show origin/main:docs/changelog.md`. If the `[Unreleased]` section is empty, stop —
+   `git show origin/main:docs/changelog.md`. If the `[Unreleased]` section is empty, stop:
    there is nothing to release. Checking before creating the branch means an abort here
    leaves nothing behind.
 
@@ -46,8 +46,8 @@ bump and changelog promotion — nothing from an unrelated feature branch can le
    Step 1.
    - Guard: `git rev-parse --verify chore/prepare-release-X.Y.Z` and
      `git ls-remote --exit-code --heads origin chore/prepare-release-X.Y.Z`. If either
-     succeeds (the branch already exists locally or on the remote), stop and report — a
-     prior Phase 1 run is in flight; don't clobber it.
+     succeeds (the branch already exists locally or on the remote), stop and report: a
+     prior Phase 1 run is in flight, so don't clobber it.
    - `git checkout -b chore/prepare-release-X.Y.Z origin/main`
 
    This forks from the current tip of `origin/main` no matter which branch was checked out,
@@ -61,7 +61,7 @@ bump and changelog promotion — nothing from an unrelated feature branch can le
    If anything fails, stop and report. Do not continue.
 
 5. **Bump the version** in `pyproject.toml` → `version = "X.Y.Z"` under `[project]`.
-   This is the single source of truth — runtime code reads it via
+   This is the single source of truth: runtime code reads it via
    `napt.version.get_version()` (a cached `importlib.metadata` lookup), so no
    other file changes.
 
@@ -101,7 +101,7 @@ bump and changelog promotion — nothing from an unrelated feature branch can le
    ## Testing
    - [x] Unit tests pass
    - [x] Integration tests pass (run via `pytest tests/`)
-   - [x] Manual testing performed (n/a — release prep only, no code changes)
+   - [x] Manual testing performed (n/a: release prep only, no code changes)
 
    ## Checklist
    - [x] Code follows project conventions
@@ -112,20 +112,20 @@ bump and changelog promotion — nothing from an unrelated feature branch can le
    )"
    ```
 
-   Substitute `X.Y.Z` with the real version and `YYYY-MM-DD` with today's date in the heredoc before running. Pull the bullet content for the **Changes** section from the actual `[X.Y.Z]` changelog block — replace the boilerplate above with one line per real bullet if there are notable user-facing changes worth surfacing in the PR body. The PR body describes what changed and why only — no workflow instructions (e.g. "squash-merge this, then run X"); those belong in your report to the user, not the PR.
+   Substitute `X.Y.Z` with the real version and `YYYY-MM-DD` with today's date in the heredoc before running. Pull the bullet content for the **Changes** section from the actual `[X.Y.Z]` changelog block: replace the boilerplate above with one line per real bullet if there are notable user-facing changes worth surfacing in the PR body. The PR body describes what changed and why only, with no workflow instructions (e.g. "squash-merge this, then run X"); those belong in your report to the user, not the PR.
 
 9. **Report PR URL.** Tell the user to squash-merge, then re-run `/release X.Y.Z` for Phase 2.
 
 ## Phase 2: Tag and publish
 
-Phase 2 never touches your checkout — no pull, no checkout, no branch switch. Everything
+Phase 2 never touches your checkout: no pull, no checkout, no branch switch. Everything
 reads from `origin/main` (already fetched in Step 1) and the tag is created directly on
 the release commit, so it works from whatever branch you happen to be standing on.
 
 1. **Locate the release commit.** Find the squash-merge of the release PR:
    `git log origin/main --format="%H %s" -20` and take the most recent commit whose
-   subject starts with `chore: Prepare release X.Y.Z`. If none is found, stop and report —
-   the merge subject may have been edited at merge time; ask the user which commit to tag.
+   subject starts with `chore: Prepare release X.Y.Z`. If none is found, stop and report:
+   the merge subject may have been edited at merge time, so ask the user which commit to tag.
 
 2. **Verify the version at that commit.** `git show <sha>:pyproject.toml` must show
    X.Y.Z under `[project]`. If not, stop and report.
@@ -135,13 +135,13 @@ the release commit, so it works from whatever branch you happen to be standing o
    git tag -a X.Y.Z <sha> -m "Release X.Y.Z"
    git push origin X.Y.Z
    ```
-   Tagging `<sha>` directly — not HEAD, not the tip of main — keeps the tag exact even if
+   Tagging `<sha>` directly (not HEAD, not the tip of main) keeps the tag exact even if
    other commits landed on main after the release PR merged.
 
 4. **Build release notes** following the template below. Read the `[X.Y.Z]` section from
    `git show <sha>:docs/changelog.md` for source content.
 
-5. **Create the GitHub release.** `gh release create` has no `--body` flag — write the
+5. **Create the GitHub release.** `gh release create` has no `--body` flag, so write the
    notes to a file and pass it with `-F` (this also avoids heredoc quoting pitfalls).
    `--verify-tag` aborts if the tag isn't already on the remote, which it always is by
    this step.
@@ -157,15 +157,15 @@ the release commit, so it works from whatever branch you happen to be standing o
 **Title:** `NAPT X.Y.Z`
 
 **Required sections (in order):**
-1. **Hero statement** — one sentence describing the release theme
-2. **⚠️ Breaking Changes** — with migration notes (omit if none)
-3. **✨ What's New** — features from changelog, grouped by category
-4. **🐛 Bug Fixes** — important fixes (omit if none)
-5. **🔗 Links** — quick start, full changelog, documentation
+1. **Hero statement**: one sentence describing the release theme
+2. **⚠️ Breaking Changes**: with migration notes (omit if none)
+3. **✨ What's New**: features from changelog, grouped by category
+4. **🐛 Bug Fixes**: important fixes (omit if none)
+5. **🔗 Links**: quick start, full changelog, documentation
 
 **Optional sections:**
-- **🚀 Quick Start** — code examples for major new capabilities
-- **📦 What You Can Do Now** — workflow checklist (for major releases)
+- **🚀 Quick Start**: code examples for major new capabilities
+- **📦 What You Can Do Now**: workflow checklist (for major releases)
 
 **Emoji categories for features:**
 - 🔨 Build & Packaging
@@ -174,7 +174,7 @@ the release commit, so it works from whatever branch you happen to be standing o
 
 **Writing style:**
 - Active voice, present tense
-- Concise — summarize the changelog, don't copy verbatim
+- Concise: summarize the changelog, don't copy verbatim
 - Include code examples for major features
 - Highlight breaking changes clearly with migration instructions
 

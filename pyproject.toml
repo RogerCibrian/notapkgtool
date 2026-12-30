@@ -130,7 +130,7 @@ typeCheckingMode = "standard"
 # Dead Code (Vulture)
 # -----------------------------
 [tool.vulture]
-# Scan production code only — tests referencing a symbol must never count as
+# Scan production code only: tests referencing a symbol must never count as
 # keeping it alive. Default confidence is intentional: unused functions and
 # classes score 60, so any min_confidence above that would miss exactly the
 # dead code this check exists to catch. False positives go in
