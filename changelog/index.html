@@ -816,6 +816,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/programs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    programs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/secrets/" class="md-nav__link">
         
   
@@ -939,10 +967,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_13" >
         
           
-          <label class="md-nav__link" for="__nav_4_12" id="__nav_4_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_13" id="__nav_4_13_label" tabindex="0">
             
   
   
@@ -960,8 +988,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1193,10 +1221,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_14" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15" >
         
           
-          <label class="md-nav__link" for="__nav_4_14" id="__nav_4_14_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_15" id="__nav_4_15_label" tabindex="0">
             
   
   
@@ -1214,8 +1242,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_14">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3150,10 +3178,19 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
     v1.0 defines. App registration, tenant, and group lookups now use v1.0;
     Intune app calls stay on beta, which they need</li>
 <li><code>napt auth login</code> and <code>napt auth status</code> no longer report every
-    permission as missing when they cannot read the token. The permissions
-    are shown as <code>(unknown)</code>, and <code>status</code> exits 0. An Azure CLI session
-    whose token cannot be read is still refused, but no longer described as
-    signed in as a user</li>
+    permission as missing when they cannot read the token. For an
+    interactive session they no longer read it: the account, tenant, and
+    permissions come from the sign-in itself. When a service principal's
+    token cannot be read, its permissions are shown as <code>(unknown)</code> and
+    <code>status</code> exits 0</li>
+<li>NAPT asks the Azure CLI (<code>az account show</code>) whether its session belongs
+    to a service principal or a person, instead of working it out from the
+    token, so a pipeline that signs in with <code>azure/login</code> does not depend on
+    the token staying readable. A person's expired session is no longer
+    reported as a service principal's rejected secret</li>
+<li><code>napt upstream</code> refuses a <code>git</code> in the project folder that is a link to
+    a file elsewhere. A Windows search finds it before the installed git,
+    and only a plain file was refused</li>
 <li><code>intune.run_as_32_bit</code> is documented as what it does: it applies to the
     detection and requirements scripts. The docs said it also covered the
     installer, but Graph does not define such a setting for an app, and

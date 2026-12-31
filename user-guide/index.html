@@ -1500,6 +1500,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/programs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    programs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/secrets/" class="md-nav__link">
         
   
@@ -1623,10 +1651,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_13" >
         
           
-          <label class="md-nav__link" for="__nav_4_12" id="__nav_4_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_13" id="__nav_4_13_label" tabindex="0">
             
   
   
@@ -1644,8 +1672,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1877,10 +1905,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_14" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15" >
         
           
-          <label class="md-nav__link" for="__nav_4_14" id="__nav_4_14_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_15" id="__nav_4_15_label" tabindex="0">
             
   
   
@@ -1898,8 +1926,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_14">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3489,7 +3517,7 @@ source it picked:</p>
 </tr>
 <tr>
 <td>Azure CLI (<code>AzureCliCredential</code>)</td>
-<td>Nothing above applies and the Azure CLI is signed in as a service principal (CI/CD with OIDC through a login step such as GitHub Actions <code>azure/login</code>). A CLI signed in as a person is refused, since its tokens belong to the Azure CLI's own application, not the NAPT registration</td>
+<td>Nothing above applies and the Azure CLI is signed in as a service principal (CI/CD with OIDC through a login step such as GitHub Actions <code>azure/login</code>). A CLI signed in as a person is refused, since its tokens belong to the Azure CLI's own application, not the NAPT registration. So is one that <code>az account show</code> does not identify as either</td>
 </tr>
 </tbody>
 </table>
@@ -3606,10 +3634,11 @@ Without it the tenant is listed as <code>(name unknown)</code>; sign-in itself i
 unaffected.
 <code>napt auth status</code> exits 1 when no credential is available or a required
 permission is missing, and names the missing permission.
-If NAPT cannot read the token of a service principal or an interactive
-session, it lists the permissions as <code>(unknown)</code> with a warning and exits 0.
-An Azure CLI session with an unreadable token is refused instead, because NAPT
-cannot tell whether it belongs to a service principal or a person.
+For an interactive session, everything shown comes from the sign-in itself.
+A service principal's sign-in does not report its permissions, so NAPT reads
+them from the token.
+If the permissions cannot be determined, they are listed as <code>(unknown)</code> with a
+warning, and the command exits 0.
 <code>napt auth logout</code> signs out of the active tenant (<code>--all</code> for every tenant);
 the IDs stay remembered.</p>
 <p><strong>Multiple tenants:</strong></p>
