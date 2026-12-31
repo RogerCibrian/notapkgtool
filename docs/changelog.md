@@ -85,10 +85,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     v1.0 defines. App registration, tenant, and group lookups now use v1.0;
     Intune app calls stay on beta, which they need
 - `napt auth login` and `napt auth status` no longer report every
-    permission as missing when they cannot read the token. The permissions
-    are shown as `(unknown)`, and `status` exits 0. An Azure CLI session
-    whose token cannot be read is still refused, but no longer described as
-    signed in as a user
+    permission as missing when they cannot read the token. For an
+    interactive session they no longer read it: the account, tenant, and
+    permissions come from the sign-in itself. When a service principal's
+    token cannot be read, its permissions are shown as `(unknown)` and
+    `status` exits 0
+- NAPT asks the Azure CLI (`az account show`) whether its session belongs
+    to a service principal or a person, instead of working it out from the
+    token, so a pipeline that signs in with `azure/login` does not depend on
+    the token staying readable. A person's expired session is no longer
+    reported as a service principal's rejected secret
+- `napt upstream` refuses a `git` in the project folder that is a link to
+    a file elsewhere. A Windows search finds it before the installed git,
+    and only a plain file was refused
 - `intune.run_as_32_bit` is documented as what it does: it applies to the
     detection and requirements scripts. The docs said it also covered the
     installer, but Graph does not define such a setting for an app, and

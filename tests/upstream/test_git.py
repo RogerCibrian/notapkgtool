@@ -38,7 +38,7 @@ class TestGuards:
 
     def test_missing_git_is_a_config_error(self, monkeypatch):
         """Tests that an absent git binary is reported with where to get it."""
-        monkeypatch.setattr(git_module.shutil, "which", lambda _name: None)
+        monkeypatch.setattr("shutil.which", lambda _name: None)
 
         with pytest.raises(ConfigError, match="git is required"):
             find_git()
@@ -77,12 +77,10 @@ class TestGuards:
 
     def test_git_in_the_current_directory_is_refused(self, tmp_path, monkeypatch):
         """Tests that a git.cmd in the project root is never what runs."""
-        planted = tmp_path / "git.cmd"
-        planted.write_text("@echo off\n")
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr(git_module.shutil, "which", lambda _name: str(planted))
+        monkeypatch.setattr("shutil.which", lambda _name: str(Path("git.cmd")))
 
-        with pytest.raises(ConfigError, match="in the current directory"):
+        with pytest.raises(ConfigError, match="Refusing to run"):
             find_git()
 
     def test_repository_location_variables_are_dropped(
@@ -150,7 +148,7 @@ class TestGuards:
     def test_unlaunchable_git_is_a_network_error(self, tmp_path, monkeypatch):
         """Tests that an OSError from launching git is reported."""
         missing = str(tmp_path / "bin" / "git-nope")
-        monkeypatch.setattr(git_module.shutil, "which", lambda _name: missing)
+        monkeypatch.setattr("shutil.which", lambda _name: missing)
 
         with pytest.raises(NetworkError, match="Cannot run git"):
             run_git(["ls-remote", "--", "x"])
