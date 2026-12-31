@@ -45,7 +45,6 @@ class TestCmdAuth:
             method="interactive (browser)",
             account="u@x",
             permissions=["Group.Read.All"],
-            missing=["DeviceManagementApps.ReadWrite.All"],
         )
         with patch("napt.auth.credentials.login", return_value=status):
             code = cmd_auth_login(
@@ -176,7 +175,6 @@ class TestCmdAuth:
             method="service principal",
             account="cid",
             permissions=[],
-            missing=["DeviceManagementApps.ReadWrite.All", "Group.Read.All"],
         )
         with patch("napt.auth.credentials.get_status", return_value=status):
             assert cmd_auth_status(_args()) == 1

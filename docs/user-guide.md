@@ -429,7 +429,7 @@ source it picked:
 |--------|---------------|
 | Service principal (`EnvironmentCredential`) | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_CLIENT_SECRET` (or `AZURE_CLIENT_CERTIFICATE_PATH`) are set (CI/CD) |
 | Interactive session (`napt auth login`) | Nothing above is set and you have signed in on this machine (developers) |
-| Azure CLI (`AzureCliCredential`) | Nothing above applies and the Azure CLI is signed in as a service principal (CI/CD with OIDC through a login step such as GitHub Actions `azure/login`). A CLI signed in as a person is refused, since its tokens belong to the Azure CLI's own application, not the NAPT registration |
+| Azure CLI (`AzureCliCredential`) | Nothing above applies and the Azure CLI is signed in as a service principal (CI/CD with OIDC through a login step such as GitHub Actions `azure/login`). A CLI signed in as a person is refused, since its tokens belong to the Azure CLI's own application, not the NAPT registration. So is one that `az account show` does not identify as either |
 
 NAPT never opens a browser on its own.
 If no credential is available, commands fail with `Not authenticated.`
@@ -559,10 +559,11 @@ Without it the tenant is listed as `(name unknown)`; sign-in itself is
 unaffected.
 `napt auth status` exits 1 when no credential is available or a required
 permission is missing, and names the missing permission.
-If NAPT cannot read the token of a service principal or an interactive
-session, it lists the permissions as `(unknown)` with a warning and exits 0.
-An Azure CLI session with an unreadable token is refused instead, because NAPT
-cannot tell whether it belongs to a service principal or a person.
+For an interactive session, everything shown comes from the sign-in itself.
+A service principal's sign-in does not report its permissions, so NAPT reads
+them from the token.
+If the permissions cannot be determined, they are listed as `(unknown)` with a
+warning, and the command exits 0.
 `napt auth logout` signs out of the active tenant (`--all` for every tenant);
 the IDs stay remembered.
 

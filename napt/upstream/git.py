@@ -45,7 +45,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 from urllib.parse import urlsplit, urlunsplit
@@ -53,6 +52,7 @@ from urllib.parse import urlsplit, urlunsplit
 from napt.exceptions import ConfigError, NetworkError
 from napt.logging import get_global_logger
 from napt.paths import is_safe_path_component
+from napt.programs import find_program
 
 ALLOWED_PROTOCOLS = "https:ssh:git:file"
 """Transports git may use; ``ext`` and other command-running schemes are out."""
@@ -99,28 +99,18 @@ _LOCAL_REPO_ENV = (
 def find_git() -> str:
     """Locates the git binary.
 
-    On Windows the search includes the current directory, which for
-    ``napt upstream`` is the user's project; a ``git.cmd`` committed there
-    must never be what runs, so a result in the current directory is
-    refused rather than used.
-
     Returns:
         The path to ``git``.
 
     Raises:
-        ConfigError: When git is not on ``PATH``, or the only match is in
-            the current directory.
+        ConfigError: When git is not on ``PATH``, or the match is in the
+            current directory (see [napt.programs.find_program][]).
     """
-    found = shutil.which("git")
+    found = find_program("git")
     if found is None:
         raise ConfigError(
             "git is required for napt upstream and was not found on PATH. "
             "Install it from https://git-scm.com/downloads and try again."
-        )
-    if Path(found).resolve().parent == Path.cwd().resolve():
-        raise ConfigError(
-            f"Refusing to run {found}: it is in the current directory, not on "
-            f"PATH. Remove it or run napt from another directory."
         )
     return found
 

@@ -60,11 +60,12 @@ from __future__ import annotations
 
 import base64
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import json
 import logging
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 from typing import Any
@@ -83,8 +84,14 @@ from napt.exceptions import AuthError, ConfigError, NAPTError
 from napt.files import write_text_atomic
 from napt.graph.client import DIRECTORY_BASE, auth_headers, graph_request
 from napt.logging import get_global_logger
+from napt.programs import find_program
 
-GRAPH_SCOPES = ["https://graph.microsoft.com/.default"]
+_GRAPH_RESOURCE = "https://graph.microsoft.com/"
+_DEFAULT_SCOPE = ".default"
+GRAPH_SCOPES = [f"{_GRAPH_RESOURCE}{_DEFAULT_SCOPE}"]
+
+# OIDC scopes MSAL requests on every sign-in; not Graph permissions.
+_OIDC_SCOPES = {"openid", "profile", "email", "offline_access"}
 
 # azure-identity logs a WARNING every time the non-interactive chain comes up
 # empty, which is the normal path for a signed-in developer. NAPT reports the
@@ -96,6 +103,9 @@ _AUTH_CONFIG_FILENAME = "auth.json"
 # Seconds the best-effort tenant name lookup may spend, retries included.
 _TENANT_LOOKUP_BUDGET = 15.0
 _TOKEN_CACHE_FILENAME = "token_cache.bin"
+# Seconds before NAPT gives up on the Azure CLI saying who is signed in. On
+# Windows the wait can be longer: az.cmd starts Python, which outlives it.
+_AZURE_CLI_TIMEOUT = 30
 
 # Seconds `napt auth login` waits for the browser round-trip before giving up.
 LOGIN_TIMEOUT = 300
@@ -130,12 +140,13 @@ _HINT_AZURE_CLI_USER = (
     "'napt auth login'.\n"
 )
 
-_HINT_AZURE_CLI_UNREADABLE = (
-    "Found an Azure CLI session, but NAPT could not read its token to tell\n"
-    "whether it is signed in as a service principal or as a user. NAPT uses\n"
-    "Azure CLI sessions only for service principals, so it did not use this one.\n\n"
-    "  CI/CD:        set AZURE_CLIENT_ID, AZURE_TENANT_ID and either\n"
-    "                AZURE_CLIENT_SECRET or AZURE_CLIENT_CERTIFICATE_PATH\n"
+_HINT_AZURE_CLI_UNIDENTIFIED = (
+    "Found an Azure CLI session, but 'az account show' did not say whether it\n"
+    "is signed in as a service principal or as a user. NAPT uses Azure CLI\n"
+    "sessions only for service principals, so it did not use this one.\n\n"
+    "  CI/CD:        sign in again with 'az login', or set AZURE_CLIENT_ID,\n"
+    "                AZURE_TENANT_ID and either AZURE_CLIENT_SECRET or\n"
+    "                AZURE_CLIENT_CERTIFICATE_PATH\n"
     "  Interactive:  run 'napt auth login'\n"
 )
 
@@ -222,24 +233,24 @@ class AuthStore:
     tenants: dict[str, AuthConfig] = field(default_factory=dict)
 
 
-@dataclass
+@dataclass(frozen=True)
 class AuthStatus:
     """What `napt auth status` reports about the current credential.
 
     Attributes:
         method: Human-readable credential source, e.g. ``"service principal"``
             or ``"interactive (broker)"``.
-        account: Signed-in user (UPN) for delegated tokens, or the client ID
-            for application tokens. ``None`` when the token could not be
-            decoded.
-        tenant_id: Tenant the token was issued for, when decodable.
-        client_id: App registration the token was issued to, when decodable.
-        expires_at: Access token expiry, when decodable.
-        permissions: Graph permissions carried by the token: delegated
-            scopes (``scp``) or application roles (``roles``). ``None`` when
-            the token could not be decoded, so they are unknown.
-        missing: Required Graph permissions (``REQUIRED_PERMISSIONS``) absent
-            from ``permissions``. Empty when they are unknown.
+        account: Signed-in user (UPN) for an interactive session, or the
+            client ID for a service principal.
+        tenant_id: Tenant the token was issued for.
+        client_id: App registration the token was issued to.
+        expires_at: Access token expiry.
+        permissions: Graph permissions the token carries: delegated scopes
+            or application roles. ``None`` when they are unknown.
+
+    An interactive session is described by what MSAL reports about it. A
+    service principal's sign-in reports nothing of the kind, so its fields
+    come from decoding the token, and are ``None`` when that fails.
     """
 
     method: str
@@ -248,7 +259,21 @@ class AuthStatus:
     client_id: str | None = None
     expires_at: datetime | None = None
     permissions: list[str] | None = field(default_factory=list)
-    missing: list[str] = field(default_factory=list)
+
+    @property
+    def missing(self) -> list[str]:
+        """Required Graph permissions known to be absent; empty if unknown."""
+        if self.permissions is None:
+            return []
+        return [p for p in REQUIRED_PERMISSIONS if p not in self.permissions]
+
+
+@dataclass(frozen=True)
+class _Credential:
+    """A Graph access token, with the status that describes it."""
+
+    token: str = field(repr=False)
+    status: AuthStatus
 
 
 # ---------------------------------------------------------------------------
@@ -396,8 +421,8 @@ def resolve_auth_config(
 def _decode_claims(token: str) -> dict[str, Any]:
     """Extracts the payload claims of a JWT without validating it.
 
-    Diagnostic only -- NAPT never trusts these values for authorization, and
-    Graph access tokens are not guaranteed to stay decodable. Returns an
+    For display only: Graph access tokens are not guaranteed to stay
+    decodable, so nothing NAPT does may depend on these values. Returns an
     empty dict when the token is not a readable JWT.
     """
     try:
@@ -409,34 +434,23 @@ def _decode_claims(token: str) -> dict[str, Any]:
 
 
 def _status_from_token(token: str, method: str) -> AuthStatus:
+    """Describes a service principal's token by decoding it."""
     claims = _decode_claims(token)
     if not claims:
         return AuthStatus(method=method, permissions=None)
-    # OIDC scopes MSAL requests on every sign-in; not Graph permissions.
-    oidc = {"openid", "profile", "email", "offline_access"}
-    scopes = set(str(claims.get("scp", "")).split()) - oidc
-    roles = set(claims.get("roles") or [])
-    permissions = sorted(scopes | roles)
-    account = (
-        claims.get("preferred_username")
-        or claims.get("upn")
-        or claims.get("unique_name")
-        or claims.get("appid")
-        or claims.get("azp")
-    )
+    client_id = claims.get("appid") or claims.get("azp")
     exp = claims.get("exp")
     return AuthStatus(
         method=method,
-        account=account,
+        account=client_id,
         tenant_id=claims.get("tid"),
-        client_id=claims.get("appid") or claims.get("azp"),
+        client_id=client_id,
         expires_at=(
             datetime.fromtimestamp(exp, tz=UTC)
             if isinstance(exp, (int, float))
             else None
         ),
-        permissions=permissions,
-        missing=[p for p in REQUIRED_PERMISSIONS if p not in permissions],
+        permissions=sorted(claims.get("roles") or []),
     )
 
 
@@ -485,6 +499,44 @@ def _service_principal_token() -> str | None:
         raise AuthError(_HINT_SERVICE_PRINCIPAL_REJECTED.format(error=err)) from err
 
 
+def _azure_cli_session_type(az: str) -> str:
+    """Asks the Azure CLI what kind of account its session belongs to.
+
+    Args:
+        az: Path to the Azure CLI.
+
+    Returns:
+        ``"servicePrincipal"`` or ``"user"``, or an empty string when the
+        Azure CLI gives no answer.
+    """
+    logger = get_global_logger()
+    command = [az, "account", "show", "--query", "user.type", "--output", "tsv"]
+    try:
+        completed = subprocess.run(
+            command,
+            # A folder of the operating system's, as azure-identity uses, so
+            # nothing in the user's project can take part.
+            cwd=os.environ.get("SYSTEMROOT", "/"),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=_AZURE_CLI_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as err:
+        logger.verbose("AUTH", f"Cannot ask the Azure CLI: {err}")
+        return ""
+    if completed.returncode != 0:
+        logger.verbose(
+            "AUTH",
+            f"az account show failed (exit {completed.returncode}): "
+            f"{completed.stderr.strip() or 'no error output'}",
+        )
+        return ""
+    return completed.stdout.strip()
+
+
 def _azure_cli_token() -> str | None:
     """Returns a Graph token from an ``az login`` service principal session.
 
@@ -494,27 +546,32 @@ def _azure_cli_token() -> str | None:
     error, so it is not reported as "Not authenticated". A session signed
     in as a person is refused: its token is issued to the Azure CLI's own
     application, so Entra and Intune would attribute NAPT's actions to that
-    app rather than the NAPT registration. So is a session whose token
-    cannot be decoded, since it may be a person's.
+    app rather than the NAPT registration. So is a session the Azure CLI
+    does not identify, since it may be a person's.
 
     Raises:
         AuthError: If the Azure CLI session cannot get a token, is signed
-            in as a user, or has a token that does not say which it is.
+            in as a user, or is not identified.
+        ConfigError: If the ``az`` found is in the current directory.
     """
+    # The names azure-identity looks for, so both use the same file.
+    names = ("az.cmd", "az") if sys.platform == "win32" else ("az",)
+    az = find_program(*names)
+    if az is None:
+        return None
+    # Asked before the token, so a person's expired session is not reported
+    # as a service principal's rejected secret.
+    session_type = _azure_cli_session_type(az)
+    if session_type == "user":
+        raise AuthError(_HINT_AZURE_CLI_USER)
     try:
         token = AzureCliCredential().get_token(*GRAPH_SCOPES).token
     except CredentialUnavailableError:
         return None
     except ClientAuthenticationError as err:
         raise AuthError(_HINT_AZURE_CLI_REJECTED.format(error=err)) from err
-    claims = _decode_claims(token)
-    if not claims:
-        raise AuthError(_HINT_AZURE_CLI_UNREADABLE)
-    is_app_only = claims.get("idtyp") == "app" or (
-        "scp" not in claims and bool(claims.get("roles"))
-    )
-    if not is_app_only:
-        raise AuthError(_HINT_AZURE_CLI_USER)
+    if session_type != "servicePrincipal":
+        raise AuthError(_HINT_AZURE_CLI_UNIDENTIFIED)
     return token
 
 
@@ -575,8 +632,84 @@ def msal_error(result: dict[str, Any]) -> str:
     return f"{code}: {description[0]}" if description else str(code)
 
 
-def _acquire_silent(config: AuthConfig, *, use_broker: bool) -> str | None:
-    """Returns a cached/refreshed token for the tenant's session, or ``None``.
+def _cache_entry(app: msal.PublicClientApplication, token: str) -> dict[str, Any]:
+    """Returns MSAL's cache entry for an access token, empty if it has none."""
+    kind = msal.TokenCache.CredentialType.ACCESS_TOKEN
+    return next(
+        (entry for entry in app.token_cache.search(kind) if entry["secret"] == token),
+        {},
+    )
+
+
+def _permissions_from_scope(scope: str) -> list[str] | None:
+    """Returns the Graph permissions named in a scope string.
+
+    Args:
+        scope: Space-separated scopes, as MSAL reports or caches them.
+
+    Returns:
+        The permission names, or ``None`` when they are unknown: there is no
+        scope, or it only repeats what NAPT asked for. MSAL records that when
+        Entra ID leaves the scope out of its answer, and ``.default`` names no
+        permission.
+    """
+    names = {name.removeprefix(_GRAPH_RESOURCE) for name in scope.split()}
+    if not names or names - _OIDC_SCOPES == {_DEFAULT_SCOPE}:
+        return None
+    return sorted(names - _OIDC_SCOPES - {_DEFAULT_SCOPE})
+
+
+def _session_credential(
+    app: msal.PublicClientApplication,
+    result: dict[str, Any],
+    config: AuthConfig,
+    *,
+    broker: bool,
+) -> _Credential:
+    """Describes an interactive session by what MSAL reports about it.
+
+    The access token itself stays unread: Entra ID's guidance is that a
+    client treats it as opaque. A new or refreshed token comes with its
+    scopes and usually the ID token claims. One taken from MSAL's cache
+    comes with neither, but its cache entry has the scopes and the tenant.
+
+    Args:
+        app: The client that produced ``result``.
+        result: MSAL's successful token result.
+        config: Settings the session was signed in with; they fill in what
+            MSAL does not report.
+        broker: Whether the Windows broker was used.
+
+    Returns:
+        The access token and the status that describes the session.
+    """
+    token = result["access_token"]
+    claims = result.get("id_token_claims") or {}
+    entry = _cache_entry(app, token)
+    lifetime = result.get("expires_in")
+    return _Credential(
+        token=token,
+        status=AuthStatus(
+            method=_interactive_method(broker),
+            account=(
+                claims.get("preferred_username") or claims.get("upn") or config.username
+            ),
+            tenant_id=claims.get("tid") or entry.get("realm") or config.tenant_id,
+            client_id=config.client_id,
+            expires_at=(
+                datetime.now(UTC) + timedelta(seconds=int(lifetime))
+                if lifetime is not None
+                else None
+            ),
+            permissions=_permissions_from_scope(
+                result.get("scope") or entry.get("target") or ""
+            ),
+        ),
+    )
+
+
+def _acquire_silent(config: AuthConfig, *, use_broker: bool) -> _Credential | None:
+    """Returns the tenant's cached or refreshed session, or ``None``.
 
     ``None`` means no session for this tenant is cached (no login yet, or a
     different app registration than the one signed in with). A session that
@@ -593,7 +726,7 @@ def _acquire_silent(config: AuthConfig, *, use_broker: bool) -> str | None:
     if not result or "access_token" not in result:
         detail = msal_error(result) if result else "no token"
         raise AuthError(f"{_HINT_SESSION_EXPIRED}Details: {detail}")
-    return result["access_token"]
+    return _session_credential(app, result, config, broker=use_broker)
 
 
 def _interactive_method(broker: bool) -> str:
@@ -701,13 +834,13 @@ def login(
         logger.verbose("AUTH", f"Cached session unusable, signing in again: {err}")
         cached = None
     if cached is not None:
-        remember_tenant(_with_tenant_label(config, cached))
+        remember_tenant(_with_tenant_label(config, cached.token))
         logger.info(
             "AUTH",
             f"Reusing signed-in session for {config.username} "
             f"in tenant {config.tenant_id}",
         )
-        return _status_from_token(cached, _interactive_method(broker))
+        return cached.status
 
     app = _build_public_client(config, use_broker=broker)
     logger.verbose(
@@ -745,22 +878,18 @@ def login(
         hint = _HINT_LOGIN_CANCELED if canceled else _HINT_LOGIN_FAILED
         raise AuthError(f"{hint}Details: {detail}")
 
-    status = _status_from_token(result["access_token"], _interactive_method(broker))
-    claims = result.get("id_token_claims")
-    username = (
-        claims.get("preferred_username") if isinstance(claims, dict) else None
-    ) or status.account
-    if not status.account:
-        status.account = username
-
+    # Without the remembered username: the user may have picked another account.
+    credential = _session_credential(
+        app, result, replace(config, username=None), broker=broker
+    )
     signed_in = AuthConfig(
         client_id=config.client_id,
         tenant_id=config.tenant_id,
-        username=username,
+        username=credential.status.account,
     )
-    saved_to = remember_tenant(_with_tenant_label(signed_in, result["access_token"]))
+    saved_to = remember_tenant(_with_tenant_label(signed_in, credential.token))
     logger.verbose("AUTH", f"Saved sign-in settings to {saved_to}")
-    return status
+    return credential.status
 
 
 def logout(*, all_tenants: bool = False) -> list[str]:
@@ -806,8 +935,8 @@ def logout(*, all_tenants: bool = False) -> list[str]:
     return signed_out
 
 
-def _resolve_token() -> tuple[str, str] | None:
-    """Walks the credential chain once and returns the token with its source.
+def _resolve_credential() -> _Credential | None:
+    """Walks the credential chain once and returns the first that works.
 
     The order is the service principal from ``AZURE_*`` variables, then the
     session saved by `napt auth login`, then an Azure CLI session. Both
@@ -816,8 +945,8 @@ def _resolve_token() -> tuple[str, str] | None:
     walk, so what status reports is what upload does.
 
     Returns:
-        The access token and a human-readable name of the credential it
-            came from, or ``None`` when nothing is configured or signed in.
+        The access token and its status, or ``None`` when nothing is
+            configured or signed in.
 
     Raises:
         AuthError: If a credential is configured but fails (a saved session
@@ -827,18 +956,18 @@ def _resolve_token() -> tuple[str, str] | None:
     """
     token = _service_principal_token()
     if token is not None:
-        return token, _describe_noninteractive_method()
+        method = _describe_noninteractive_method()
+        return _Credential(token, _status_from_token(token, method))
 
     config = resolve_auth_config()
     if config is not None:
-        broker = _broker_available()
-        token = _acquire_silent(config, use_broker=broker)
-        if token is not None:
-            return token, _interactive_method(broker)
+        session = _acquire_silent(config, use_broker=_broker_available())
+        if session is not None:
+            return session
 
     token = _azure_cli_token()
     if token is not None:
-        return token, "azure cli"
+        return _Credential(token, _status_from_token(token, "azure cli"))
     return None
 
 
@@ -847,8 +976,7 @@ def get_status() -> AuthStatus | None:
 
     Resolves a token exactly as
     [get_access_token][napt.auth.credentials.get_access_token] does, so
-    the answer reflects what `napt upload` will do, and decodes it for
-    display.
+    the answer reflects what `napt upload` will do.
 
     Returns:
         The current credential's status, or ``None`` when nothing is
@@ -860,11 +988,8 @@ def get_status() -> AuthStatus | None:
             variables that Entra ID rejects).
         ConfigError: If the saved auth config file is malformed.
     """
-    resolved = _resolve_token()
-    if resolved is None:
-        return None
-    token, method = resolved
-    return _status_from_token(token, method)
+    credential = _resolve_credential()
+    return credential.status if credential is not None else None
 
 
 def get_access_token() -> str:
@@ -897,7 +1022,7 @@ def get_access_token() -> str:
             ```
 
     """
-    resolved = _resolve_token()
-    if resolved is None:
+    credential = _resolve_credential()
+    if credential is None:
         raise AuthError(_HINT_NOT_LOGGED_IN)
-    return resolved[0]
+    return credential.token

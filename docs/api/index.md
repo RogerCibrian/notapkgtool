@@ -12,6 +12,7 @@ napt/
 ├── logging.py               # Logging configuration
 ├── paths.py                 # Safe filenames and folder names from external input
 ├── powershell.py            # PowerShell string quoting for generated scripts
+├── programs.py              # Locating git and the Azure CLI, never in the project folder
 ├── secrets.py               # Secrets a recipe may send, bound to hosts by org.yaml
 ├── validation.py            # Recipe validation logic
 ├── version.py               # NAPT's own version, read from package metadata
